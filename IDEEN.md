@@ -8,3 +8,11 @@ Wird erst eingebaut, wenn der Besitzer es sagt.
 - Teile der Woche: eine gemeinsame Aufgabe für alle, zum Beispiel wenig Widerstand bei 400 kg Abtrieb
 - Alte Reglements als Extra-Saisonen
 - Museum: eigene Autos vergangener Saisonen ansehen und fahren
+- Rennen mit Supercars und normalen Autos: eigene Marken, Straßenreifen, weniger Abtrieb, auch Frontantrieb
+- Rallye: Allrad, lange Federwege, Schotter und Schnee, Sprünge, Strecken von A nach B, Beifahrer mit Ansagen
+- Reihenfolge als Vorschlag, noch nicht bestätigt: erst der Formelwagen, dann Supercars und normale Autos, dann Rallye
+
+## Wohin es gehen soll (Worte des Besitzers)
+
+- „die Physiks engine soll eh zum stärksten Gerät werden was die Website zu bieten hat und sie soll eigentlich größsten Teils als Simulator dienen“
+- „die Engine soll so gut sein, dass man theoretisch ein F1 Auto damit Designen kann“
