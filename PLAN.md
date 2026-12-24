@@ -1,0 +1,110 @@
+# Plan für das Rennspiel (Arbeitstitel „Apexwerk“)
+
+Stand: 24.12.2026. Es ist noch nichts gebaut. Der Bau beginnt erst mit deinem OK.
+
+## 1. Was taugt vom vorhandenen Code?
+
+Kurz: **Die Physik von Platsch taugt für dieses Spiel nicht, die Werkzeuge drumherum schon.** Etwa ein Zehntel ist brauchbar, der Rest wird neu gebaut.
+
+| Baustein | Urteil | Warum |
+|---|---|---|
+| Platsch-Engine (2D, `platsch-engine.js`) | nicht brauchbar | Sie rechnet nur in zwei Richtungen, von der Seite gesehen. Ihre „Autos“ haben kein Lenken, kein Reifenmodell und keine Luftkräfte. |
+| 3D-Körper (`crew3.js`) | nicht fürs Auto | Gemacht für Kisten und Bälle: höchstens etwa 40 km/h, nur ebener Boden, keine Kreiselkräfte. Höchstens als Vorbild für umfallende Hütchen und Trümmer. |
+| Wasser und Farbe (`tank.js`, `sea.js`) | nicht brauchbar | Schön, aber viel zu teuer für eine kilometerlange Strecke. Regen und Gischt brauchen andere Verfahren. |
+| 3D-Zeichner (`raum.js`) | als Erfahrung ja, als Grundlage nein | Kann Schatten in drei Stufen, Lack, Regen und Leuchten. Es fehlen WebGPU, echte Spiegelungen, zeitliches Hochrechnen und Tag-Nacht-Wechsel. |
+| Mein angefangenes Fahrmodell (`vorarbeit/wagen.js`) | verwerfen | Das Auto fährt darin flach auf der Ebene, Federung und Nicken sind nur Optik, Reifen haben keine Temperatur und keinen Verschleiß. Außerdem werden Gegner je nach Abstand heimlich schneller oder langsamer. Das passt nicht zu einer Simulation. |
+| Streckengenerator (`vorarbeit/kurs.js`) | teilweise | Nützlich für Randsteine, Breiten und Bremspunkte. Die Strecken selbst sind zu simpel und werden neu entworfen. |
+| Bauen, automatische Tests, Veröffentlichen, Offline-Betrieb, Browser-Testspieler | ja | Das ist erprobt und spart viel Zeit. |
+
+## 2. Aufbau
+
+- **Eigenes Projekt:** eigener Ordner, eigenes Repository, eigene Adresse. Platsch wird nicht angefasst. Die Seite „Flitz“ bleibt, bis Meilenstein 1 online ist.
+- **Physik-Kern:** reines JavaScript ohne Bezug zur Grafik, fester Takt mit 500 Schritten je Sekunde, eigener Hintergrund-Faden. Derselbe Code läuft in den automatischen Tests.
+- **Auf jedem Gerät gleich:** Browser rechnen Sinus, Arkustangens und Potenzen in den letzten Stellen verschieden. Darum bekommt der Kern eigene Rechenfunktionen. Nur so passen Ghosts, Replays und geteilte Bestzeiten überall zusammen.
+- **Rechenaufwand, gemessen am PC:** Ein vereinfachter Kern für 22 Autos braucht 0,08 ms je Bild. Auch die zehnfache Last wäre verkraftbar. Auf dem Handy wird das in Meilenstein 1 gemessen.
+- **Grafik:** three.js 0.188.0 (MIT-Lizenz) mit WebGPU, Ausweichen auf WebGL2. Bausteine für zeitliches Hochrechnen, Spiegelungen und Umgebungsschatten sind dort schon vorhanden.
+- **Aerodynamik beim Konstruieren:** Wirbelgitterverfahren für Flügel mit Boden als Spiegelbild, dazu ein Kanalmodell für den Unterboden und Profilwerte für Reibung und Strömungsabriss. Das läuft im Hintergrund-Faden und liefert ein Kennfeld (Bodenabstand vorn und hinten, Gierwinkel, Flügelstellung). Beim Fahren wird nur dieses Kennfeld gelesen.
+- **Teile:** Geometrie aus Stützpunkten (Profil, Verwindung, Dicke, Endplatten, Lagen des Materials). Daraus folgen Volumen, Masse, Schwerpunkt, Steifigkeit, Bruchlast und Ermüdung über Balken- und Schalenformeln.
+
+```
+Eingabe ─► Physik-Faden (500/s) ─► Momentaufnahmen ─► Grafik (WebGPU / WebGL2)
+                 ▲      └────────► Telemetrie ─► Renningenieur, Funk, Ton
+ Teile-Editor ─► Aero-Faden ─► Kennfeld, Masse, Festigkeit
+```
+
+## 3. Was im Browser nicht oder nur eingeschränkt geht
+
+1. **Look von Forza Motorsport 6:** Am PC kommen wir bei Lack, Licht, Regen und Spiegelungen in die Nähe. Nicht erreichbar ist die Fülle an Details, denn dort haben viele Leute echte Autos und Strecken eingescannt. Hier entsteht alles aus Code. Auf dem Handy wird es deutlich einfacher aussehen.
+2. **Force Feedback:** Die normale Controller-Schnittstelle des Browsers kann es nicht. Es geht nur über WebHID, also in Chrome und Edge am Computer, und jede Lenkradfamilie braucht einen eigenen Treiber. Realistisch ist zuerst Logitech G29/G923. Ohne echtes Lenkrad kann ich das nur gegen eine Nachbildung testen.
+3. **Vibration:** in Chrome und Edge ja, in Firefox nein, auf iPhone und iPad laut Kompatibilitätsliste nicht verlässlich. Das Spiel prüft es zur Laufzeit.
+4. **iPhone:** WebGPU erst ab iOS 26. Echtes Vollbild gibt es nach meinem Wissen nur, wenn das Spiel auf dem Home-Bildschirm liegt. Neigen braucht einmal deine Erlaubnis per Knopfdruck.
+5. **Sprachausgabe:** Die Stimme kommt vom Gerät. Sie klingt überall anders, und der Browser lässt keinen Funkeffekt auf die Stimme selbst legen. Rauschen und Klicks drumherum gehen. Ohne Stimme bleiben die Untertitel.
+6. **Echte Reifendaten** sind geheim. Ich passe das Modell an veröffentlichte Fahrwerte an. „So realistisch wie möglich“ heißt hier: nachvollziehbar und an Messwerten geprüft, nicht identisch mit einem echten Rennwagen.
+7. **Aerodynamik:** Das Wirbelgitter kennt keine Verwirbelungen hinter Rädern und keine feinen Unterboden-Wirbel. Trends und Größenordnungen stimmen, Zehntelprozente nicht.
+8. **Splitscreen** kostet fast doppelte Grafikleistung und bekommt darum niedrigere Stufen.
+9. **Online-Multiplayer** geht nicht allein mit GitHub Pages. Er braucht einen Vermittlungsdienst (zum Beispiel Firebase oder Cloudflare) und für manche Heimnetze einen Weiterleitungsserver. Beides kann Geld kosten. Das kommt ganz zuletzt.
+
+**Bewegungsunschärfe:** Du wolltest bisher keine unscharfen Bilder. Darum ist sie beim Fahren ab Werk aus und nur an drehenden Felgen und in Replays zu sehen. Ein Regler ändert das.
+
+## 4. Reglement und Referenzwerte
+
+Das Spiel bekommt ein eigenes Reglement, angelehnt an 2026. Es liegt als Datei vor, damit neue Saisonen nur neue Zahlen brauchen.
+
+| Thema | Wert | Quelle |
+|---|---|---|
+| Mindestmasse, Radstand, Bodenbreite | 768 kg, 3,40 m, 1,90 m | [F1: Regeln 2026](https://www.formula1.com/en/latest/article/the-beginners-guide-to-the-2026-regulations.6j0tS0hrHG2T01tpmK6XYz) |
+| Leistung 2026 | rund 400 kW Verbrenner, 350 kW elektrisch | [F1: Änderungen 2027/28](https://www.formula1.com/en/latest/article/agreement-reached-on-proposed-f1-regulatory-changes-for-2027-and-2028.dlv3dZcWoXsXGbhw2WWyb) |
+| Vorschlag für 2027 | 420 kW und 300 kW, beim Überholen 350 kW | gleiche Quelle; Stand Juni 2026 noch nicht endgültig beschlossen |
+| Elektromotor regelt ab | voll bis 290 km/h, beim Überholen bis 337 km/h, null bei 345 oder 355 km/h | [F1 Chronicle](https://f1chronicle.com/mgu-k-rampdown-explained), [Motorsport](https://es.motorsport.com/all/news/2026-boost-modo-adelantamiento-similares-pero-impacto-diferente/10789264/); die Quellen widersprechen sich, das kläre ich vor dem Einbau am FIA-Text |
+| Überholhilfe | höchstens 1 s Abstand am Messpunkt, 0,5 MJ extra in der nächsten Runde | [F1: 12 Regeländerungen](https://www.formula1.com/en/latest/article/from-smaller-cars-to-a-bigger-budget-cap-12-rule-changes-you-need-to-know-about-in.56uUTFhB0z5j3iZfhC0rGP) |
+| Aktive Flügel | flach nur in markierten Zonen; bei wenig Haftung nur vorn und kürzer | gleiche Quelle |
+| Motorteile je Saison | Verbrenner, Turbo, Abgas je 3, sonst 2, im Jahr 2026 je eines mehr; Strafe 10, danach 5 Plätze | [F1: Motorstrafen](https://www.formula1.com/en/latest/article/the-beginners-guide-to-formula-1-engine-and-gearbox-penalties.2TSy7BFgEvdNLojGLWS3F1) |
+| Trockenreifen | 13 Sätze, am Sprint-Wochenende 12 | [Mercedes](https://www.mercedesamgf1.com/news/what-are-the-tyre-options-for-the-2026-australian-gp), [F1: Zandvoort](https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2026-dutch-grand-prix.402ufleb78rXrqaispof9U) |
+| Verbindlicher Regeltext | Technik Ausgabe 17, Sport Ausgabe 07 | [FIA Technik](https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_17_-_2026-04-28.pdf), [FIA Sport](https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_b_sporting_-_iss_07_-_2026-06-25.pdf) |
+
+**Prüfwerte für die automatischen Tests**
+
+- **Fahrzeugdatensatz der TU München** (Rennwagen der vorigen Generation, [Quelle](https://raw.githubusercontent.com/TUMFTM/laptime-simulation/master/laptimesim/input/vehicles/F1_Shanghai.ini)): 733 kg, Schwerpunkt 0,335 m hoch, Widerstandsfläche 1,56 m², Abtriebsfläche 4,88 m², Reibwerte quer 1,85 vorn und 2,15 hinten bei 3000 N, sinkend mit der Last. Daraus folgen rechnerisch rund 13,9 kN Abtrieb bei 250 km/h, fast das Doppelte des Gewichts.
+- **Fahrleistungen:** 0 auf 100 km/h in etwa 2,6 s, 0 auf 200 km/h je nach Quelle 4,5 bis 5,5 s ([Übersicht](https://motorsportexplained.com/f1-accelerate-decelerate/)). Beim Bremsen rund 5 g in der Spitze und 3 g im Mittel ([Autosport](https://www.autosport.com/f1/news/explaining-the-magic-of-f1-brakes-5112205/5112205/)). Die Bremsen werden bis etwa 1200 °C heiß ([F1](https://www.formula1.com/en/latest/article/watch-the-drivers-rely-heavily-on-their-brakes-at-high-speed-monza-so-how-do.3SBdVFYO9vIr1XM9nLVs1S)).
+- **Formeln mit bekannter Lösung:** Energie- und Impulserhaltung, Kreisfahrt, Lastverlagerung, Eigenfrequenz der Federung, Auftrieb eines elliptischen Flügels, Durchbiegung eines Balkens.
+- **Noch offen:** Reifentemperaturen, Batteriegröße, Kraftstofffluss und Parc fermé. Diese Werte hole ich vor dem jeweiligen Meilenstein aus dem FIA-Text oder Fachquellen.
+
+## 5. Meilensteine
+
+Jeder ist einzeln spielbar, wird getestet, hochgeladen und danach ehrlich beschrieben: was geht, was angenähert ist, was fehlt, was du ausprobieren sollst.
+
+| Nr. | Inhalt | Fertig, wenn |
+|---|---|---|
+| **1** | **Ein Auto auf einer Teststrecke.** Starrkörper mit sechs Freiheitsgraden, Federung, Reifen (Grundform), Antrieb, Bremsen, einfacher Abtrieb. Tastatur, Controller, Lenkrad, Touch, Neigen. Telemetrie, Motorton, installierbar, „Fehler melden“ | Prüfwerte in den Tests erreicht, gleiche Eingaben ergeben in Chrome, Firefox und Safari-Kern exakt dieselbe Fahrt |
+| **2** | **Grafik-Test.** Ein ausgearbeitetes Auto und ein Streckenabschnitt mit Tag, Nacht und nasser Straße, vier Grafikstufen mit automatischer Wahl | auf deinem PC 60 Bilder/s gemessen, auf deinem Handy ein Messwert von dir |
+| 3 | Reifen: Temperatur in Schichten, Verschleiß, Mischungen, Druck, Gummi auf der Linie | Fahrstil und Setup verändern Rundenzeiten nachvollziehbar |
+| 4 | Aerodynamik: Rechenkern, Windkanal, Windschatten, aktive Flügel | Wirbelgitter trifft bekannte Lösungen |
+| 5 | Teile-Editor: Form, Material, Festigkeit, Prüfstand, Vergleich, Teilen per Link, Standardteile, Tutorial | eigene Teile sind sichtbar, wiegen, brechen und wirken |
+| 6 | Reglement, Budget, Setup-Menü und Renningenieur | unerlaubte Teile werden verständlich abgelehnt |
+| 7 | Rennbetrieb: Training, Qualifying, Rennen, Sprint, Start, Boxenstopps, Flaggen, Safety Car, Strafen, Rückspulen, Zeitfahren mit Ghost | ein ganzes Wochenende ist spielbar |
+| 8 | KI-Fahrer mit derselben Physik wie du, eigenem Stil und einstellbarer Stärke; Splitscreen | faire Rennen ohne versteckte Hilfen |
+| 9 | Wetter und Szenarien | Umstieg auf Regenreifen lohnt sich zum richtigen Zeitpunkt |
+| 10 | Boxenfunk Deutsch und Englisch, voller Sound | Meldungen passen zur Lage und wiederholen sich nicht ständig |
+| 11 | Karriere, Lackierungs-Editor, Replays, Fotomodus | eine Saison ist durchspielbar |
+| 12 | Story, Interviews, zuletzt Online | erst nach eigener Absprache |
+
+**Meilenstein 1 in kleinen Schritten, je ein Commit:** 1) Rechenfunktionen und Starrkörper mit Tests · 2) Strecke als Fläche mit Höhe und Querneigung · 3) Räder, Federung, Reifen · 4) Motor, Hybrid, Getriebe, Differential, Bremsen · 5) einfache Grafik, Kamera, Anzeige · 6) alle Eingabearten mit Einstellungen · 7) Telemetrie, Ton, Offline, „Fehler melden“ · 8) prüfen aus Spielersicht, hochladen.
+
+## 6. Risiken
+
+| Risiko | Gegenmittel |
+|---|---|
+| Umfang: Das entspricht einem Spiel, an dem sonst ganze Studios arbeiten | feste Reihenfolge, jeder Meilenstein für sich spielbar, neue Ideen nur in `IDEEN.md` |
+| Grafik aus Code wirkt künstlich | Meilenstein 2 kommt früh und entscheidet, wie weit wir gehen |
+| Handy zu langsam | Physik bleibt gleich, nur die Grafik sinkt; Messung schon in Meilenstein 1 |
+| Simulation unfahrbar mit Tastatur oder Touch | Fahrhilfen von Anfang an, Einstellung mit echten Runden geprüft |
+| Aerodynamik-Editor lässt sich austricksen | Reglement prüft Maße, der Rechenkern warnt außerhalb seines gültigen Bereichs |
+| Marken und Rechte | nur eigene Namen, Teams, Strecken und Logos, keine echten |
+
+## 7. Was mit deinem OK passiert
+
+1. Ein neues **öffentliches** Repository `apexwerk` auf deinem GitHub-Konto, Website unter `https://axsel1-eins.github.io/apexwerk/`. Der Code ist damit für alle sichtbar. Als Lizenz nehme ich wie bei der Engine PolyForm Noncommercial.
+2. Download von three.js 0.188.0 aus dem offiziellen npm-Verzeichnis, entpackt 19,2 MB. Ins Spiel kommt nur der nötige Teil.
+3. Dann baue ich Meilenstein 1.
+
+**Dich brauche ich nur einmal für Meilenstein 2:** Link am Handy öffnen und den Messwert zurückschicken, denn dein Handy kann ich nicht selbst bedienen.
