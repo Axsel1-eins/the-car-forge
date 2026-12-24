@@ -1,6 +1,6 @@
 # Plan für „The Car Forge“
 
-Stand: 24.12.2026. Es ist noch nichts gebaut. Der Bau beginnt erst mit deinem OK.
+Stand: 24.12.2026. Meilenstein 1 ist gebaut.
 
 ## 1. Was taugt vom vorhandenen Code?
 
@@ -101,10 +101,9 @@ Jeder ist einzeln spielbar, wird getestet, hochgeladen und danach ehrlich beschr
 | Aerodynamik-Editor lässt sich austricksen | Reglement prüft Maße, der Rechenkern warnt außerhalb seines gültigen Bereichs |
 | Marken und Rechte | nur eigene Namen, Teams, Strecken und Logos, keine echten |
 
-## 7. Was mit deinem OK passiert
+## 7. Freigaben
 
-1. Ein neues **öffentliches** Repository `the-car-forge` auf deinem GitHub-Konto, Website unter `https://axsel1-eins.github.io/the-car-forge/`. Der Code ist damit für alle sichtbar. Als Lizenz nehme ich wie bei der Engine PolyForm Noncommercial.
-2. Download von three.js 0.188.0 aus dem offiziellen npm-Verzeichnis, entpackt 19,2 MB. Ins Spiel kommt nur der nötige Teil.
-3. Dann baue ich Meilenstein 1.
+1. **Öffentliches Repository `the-car-forge`:** freigegeben. Spiel und Website darf man nur spielen, nur die Physik-Engine in `src/kern/` dürfen andere verwenden (PolyForm Noncommercial).
+2. **Download von three.js 0.188.0** aus dem offiziellen npm-Verzeichnis, entpackt 19,2 MB: noch offen, gebraucht ab Meilenstein 2. Ins Spiel kommt nur der nötige Teil.
 
-**Dich brauche ich nur einmal für Meilenstein 2:** Link am Handy öffnen und den Messwert zurückschicken, denn dein Handy kann ich nicht selbst bedienen.
+**Für Meilenstein 2 brauche ich dich einmal:** Link am Handy öffnen und den Messwert zurückschicken, denn dein Handy kann ich nicht selbst bedienen.

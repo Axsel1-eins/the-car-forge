@@ -15,7 +15,7 @@ test('Sinus, Kosinus, Arkustangens, Potenz und Logarithmus stimmen auf 15 Stelle
 });
 
 test('Der Kern benutzt nirgends Rechenfunktionen, die je nach Browser verschieden runden', async () => {
-  const fs = await import('node:fs'); for (const f of fs.readdirSync('src/kern')) { const t = fs.readFileSync('src/kern/' + f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''), m = t.match(/Math\.(sin|cos|tan|atan2?|asin|acos|exp|log\w*|pow|tanh|sinh|cosh|hypot|cbrt|random)\b|\*\*|Date\b|performance\b/g); assert.equal(m, null, f + ': ' + m); }
+  const fs = await import('node:fs'); for (const f of fs.readdirSync('src/kern').filter(f => f.endsWith('.js'))) { const t = fs.readFileSync('src/kern/' + f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''), m = t.match(/Math\.(sin|cos|tan|atan2?|asin|acos|exp|log\w*|pow|tanh|sinh|cosh|hypot|cbrt|random)\b|\*\*|Date\b|performance\b/g); assert.equal(m, null, f + ': ' + m); }
 });
 
 test('Feste Prüfzahl: Diese Werte müssen auf jedem Gerät bis aufs letzte Bit gleich herauskommen', () => {
