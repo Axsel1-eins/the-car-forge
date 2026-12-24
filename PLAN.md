@@ -1,4 +1,4 @@
-# Plan für das Rennspiel (Arbeitstitel „Apexwerk“)
+# Plan für „The Car Forge“
 
 Stand: 24.12.2026. Es ist noch nichts gebaut. Der Bau beginnt erst mit deinem OK.
 
@@ -103,7 +103,7 @@ Jeder ist einzeln spielbar, wird getestet, hochgeladen und danach ehrlich beschr
 
 ## 7. Was mit deinem OK passiert
 
-1. Ein neues **öffentliches** Repository `apexwerk` auf deinem GitHub-Konto, Website unter `https://axsel1-eins.github.io/apexwerk/`. Der Code ist damit für alle sichtbar. Als Lizenz nehme ich wie bei der Engine PolyForm Noncommercial.
+1. Ein neues **öffentliches** Repository `the-car-forge` auf deinem GitHub-Konto, Website unter `https://axsel1-eins.github.io/the-car-forge/`. Der Code ist damit für alle sichtbar. Als Lizenz nehme ich wie bei der Engine PolyForm Noncommercial.
 2. Download von three.js 0.188.0 aus dem offiziellen npm-Verzeichnis, entpackt 19,2 MB. Ins Spiel kommt nur der nötige Teil.
 3. Dann baue ich Meilenstein 1.
 
