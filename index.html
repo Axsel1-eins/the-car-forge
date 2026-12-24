@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#14161a">
+<title>The Car Forge</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314161a'/%3E%3Cpath d='M4 12h17l7 3v2h-9l-2 4h3v4H9v-4h3l-2-4C6 17 4 15 4 12z' fill='%23ff7a2f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/spiel/stil.css">
+</head>
+<body class="laedt">
+<canvas id="welt" aria-label="Rennstrecke"></canvas>
+
+<div id="hud" hidden>
+  <div id="zeiten"><b id="zJetzt">0:00.000</b><span id="zDiff"></span><small>Letzte <i id="zLetzt">–</i></small><small>Beste <i id="zBest">–</i></small></div>
+  <canvas id="karte" width="10" height="10" aria-hidden="true"></canvas>
+  <div id="tacho"><div id="blitz"></div><div class="werte"><b id="gang">N</b><div><b id="tempo">0</b><small>km/h</small></div></div><div class="balken akku"><i id="akku"></i><span id="strom"></span></div><div class="zwei"><div class="balken gas"><i id="bGas"></i></div><div class="balken bremse"><i id="bBremse"></i></div></div><div id="lampen"><span id="lFlach">Flügel flach</span><span id="lUeber">Überholen</span><span id="lTc">TC</span><span id="lAbs">ABS</span></div></div>
+  <canvas id="messen" width="10" height="10" hidden aria-label="Messwerte"></canvas>
+  <p id="ansage" role="status"></p>
+  <div id="oben"><button data-tat="telemetrie" aria-label="Messwerte">Messwerte</button><button data-tat="kamera">Kamera</button><button data-tat="zurueck">Zurücksetzen</button><button data-tat="pause">Pause</button></div>
+</div>
+<div id="finger" hidden><div id="fLenk"><i>◀</i><em></em><i>▶</i></div><div id="fRechts"><button data-halt="flach">Flügel</button><button data-halt="ueberholen">Boost</button><button data-halt="bremse" class="gross rot">Bremse</button><button data-halt="gas" class="gross gruen">Gas</button></div></div>
+
+<main id="menue">
+  <section id="mStart"><h1>The Car Forge</h1><p class="unter">Testfahrt auf dem Werkskurs</p><p id="laden"><i></i><span>Strecke wird gebaut …</span></p>
+    <nav id="wahl" hidden><button class="haupt" data-geh="los">Losfahren</button><button data-geh="schau">Autopilot zusehen</button><button data-geh="mSteuer">Steuerung</button><button data-geh="mEin">Einstellungen</button><button data-geh="mFehler">Fehler melden</button></nav><p id="tipp" hidden></p></section>
+  <section id="mPause" hidden><h2>Pause</h2><nav><button class="haupt" data-geh="weiter">Weiterfahren</button><button data-geh="neu">Neu starten</button><button data-geh="mSteuer">Steuerung</button><button data-geh="mEin">Einstellungen</button><button data-geh="mFehler">Fehler melden</button><button data-geh="ende">Zum Startmenü</button></nav></section>
+  <section id="mSteuer" class="breit" hidden><h2>Steuerung</h2><div class="inhalt" id="cSteuer"></div><button class="haupt" data-geh="heim">Fertig</button></section>
+  <section id="mEin" class="breit" hidden><h2>Einstellungen</h2><div class="inhalt" id="cEin"></div><button class="haupt" data-geh="heim">Fertig</button></section>
+  <section id="mFehler" class="breit" hidden><h2>Fehler melden</h2><div class="inhalt"><p>Beschreibe kurz, was passiert ist, und kopiere dann alles. Es wird nichts automatisch verschickt.</p><textarea id="fText" rows="3" placeholder="Was ist passiert?"></textarea><pre id="fDaten"></pre></div><button data-geh="kopie">Alles kopieren</button><button class="haupt" data-geh="heim">Fertig</button></section>
+</main>
+<script type="module" src="src/spiel/spiel.js"></script>
+</body>
+</html>
