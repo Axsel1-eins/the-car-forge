@@ -1,7 +1,7 @@
 /* Formen aus Code: Strecke, Landschaft und Auto als Dreiecksnetze.
    Unabhängig davon, womit gezeichnet wird. Ein Punkt hat 10 Zahlen: Ort 3, Normale 3, Farbe 3, Stoff 1. */
 import { zufall } from '../kern/mathe.js';
-export const STOFF = { matt: 0, lack: 1, asphalt: 2, wiese: 3, licht: 4, karbon: 5, gummi: 6, kies: 7, metall: 8, lackiert: 9, reifen: 10, spiegel: 11, stoff: 12, helm: 13, visier: 14, scheibe: 15, schirm: 16 };
+export const STOFF = { matt: 0, lack: 1, asphalt: 2, wiese: 3, licht: 4, karbon: 5, gummi: 6, kies: 7, metall: 8, lackiert: 9, reifen: 10, spiegel: 11, stoff: 12, helm: 13, visier: 14, scheibe: 15, schirm: 16, zaun: 17, tafel: 18, strich: 19, spur: 20, berg: 21, flut: 22 };
 const { sin, cos, PI, hypot, abs, min, max, floor } = Math;
 export const farbe = h => { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v < .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return [f(n >> 16), f(n >> 8 & 255), f(n & 255)]; };
 
@@ -31,7 +31,7 @@ export class Netz {
 }
 
 /* ---- Strecke: Bänder aus Asphalt, Linie, Randstein, Wiese und Kies, dazu Mauern ---- */
-export function strecke(S, linie) {
+export function strecke(S, linie, gross = false) {
   const N = new Netz(), o = {}, schritt = 2, reihen = floor(S.laenge / schritt), hoehe = (p, tief = 0) => S.boden(p.x, p.z, o).h - tief, C = { linie: farbe('#e9ebec'), rot: farbe('#a01c20'), weiss: farbe('#eceae4'), wiese: [farbe('#414f2b'), farbe('#485831')], kies: farbe('#94815f'), mauer: farbe('#d5d8da'), band: farbe('#1f5fbf'), pfosten: farbe('#6d757c') };
   const versatz = s => { if (!linie) return 0; const q = s / linie.ds % linie.M, i = floor(q), f = q - i; return linie.n[i] + (linie.n[(i + 1) % linie.M] - linie.n[i]) * f; };
   const band = (von, bis, n, f, stoff, takt = schritt, an) => {      // ein Streifen längs, quer in n Teile geteilt
@@ -43,20 +43,23 @@ export function strecke(S, linie) {
     const breit = v < 0 ? S.links : S.rechts, wand = v < 0 ? S.wandL : S.wandR, kies = v < 0 ? S.kiesL : S.kiesR, stein = v < 0 ? S.steinL : S.steinR, von = (a, b) => v < 0 ? [i => -b(i), i => -a(i)] : [a, b], w = s => C.wiese[floor(s / 14) % 2];
     band(...von(i => breit[i], i => min(kies[i], wand[i] + .4)), 6, w, STOFF.wiese); band(...von(i => min(kies[i], wand[i] + .4), i => wand[i] + .4), 6, () => C.kies, STOFF.kies, schritt, i => kies[i] < wand[i]); band(...von(i => wand[i] + .4, i => wand[i] + 12), 2, w, STOFF.wiese);
     for (let s = 0; s < S.laenge - 1; s++) { const i = floor(s / S.ds) % S.N; if (stein[i] < .25 || stein[(i + 1) % S.N] < .25) continue; const f = floor(s / 2) % 2 ? C.rot : C.weiss, P = []; for (const u of [0, .3, .8, 1.29]) P.push([s, s + 1].map(t => { const p = S.punkt(t, v * (breit[i] + u)); return [p.x, hoehe(p) + .008, p.z]; })); for (let j = 0; j < 3; j++) { const [a, d] = P[j], [b, c] = P[j + 1]; v > 0 ? N.viereck(a, b, c, d, f, STOFF.matt) : N.viereck(b, a, d, c, f, STOFF.matt); } }
+    if (gross) continue;      // Mauern und Zaun kommen dort aus umwelt.js
     for (let r = 0; r < reihen / 2; r++) { const s = r * 4, P = [s, s + 4].map(t => { const i = floor(t / S.ds) % S.N, p = S.punkt(t, v * wand[i]), q = S.punkt(t, v * (wand[i] + .35)), h = hoehe(p); return [[p.x, h - .3, p.z], [p.x, h + .92, p.z], [q.x, h + .92, q.z], [p.x, h + .78, p.z]]; }), eck = S.k[floor(s / S.ds) % S.N], c = abs(eck) > 1 / 400 ? (r % 2 ? C.rot : C.weiss) : C.mauer, st = abs(eck) > 1 / 400 ? c : r % 8 < 4 ? C.band : C.mauer; const [a, b] = P, z = (p, q, t, u, f) => v > 0 ? N.viereck(p, q, t, u, f, STOFF.matt) : N.viereck(q, p, u, t, f, STOFF.matt); z(b[0], a[0], a[3], b[3], c); z(b[3], a[3], a[1], b[1], st); z(b[1], a[1], a[2], b[2], C.mauer); }
     /* Fangzaun: Pfosten mit gespannten Seilen über der Mauer */
     for (let s = 0; s < S.laenge - 8; s += 8) { const E = [s, s + 8].map(t => { const i = floor(t / S.ds) % S.N, p = S.punkt(t, v * (wand[i] + .2)), q = S.punkt(t, v * (wand[i] - .35)); return { p, q, h: hoehe(p) + .9 }; }), [A, B] = E; N.rohr([[A.p.x, A.h, A.p.z], [A.p.x, A.h + 2.4, A.p.z], [A.q.x, A.h + 3, A.q.z]], .045, C.pfosten, STOFF.matt, 5); for (const [y, f] of [[.6, 0], [1.2, 0], [1.8, 0], [2.4, 0], [3, 1]]) { const X = e => f ? e.q : e.p; N.rohr([[X(A).x, A.h + y, X(A).z], [X(B).x, B.h + y, X(B).z]], .014, C.pfosten, STOFF.matt, 3); } }
   }
   for (let k = 0; k < 2; k++) for (let j = 0; j < 26; j++) { const f = (j + k) % 2 ? farbe('#101114') : C.linie, P = [[k * .5, j * .5 - 6.5], [k * .5, j * .5 - 6], [k * .5 + .5, j * .5 - 6], [k * .5 + .5, j * .5 - 6.5]].map(([s, n]) => { const p = S.punkt(s, n); return [p.x, hoehe(p) + .006, p.z]; }); N.viereck(...P, f, STOFF.matt); }      // Ziellinie
+  if (gross) for (let i = 9; i < N.v.length; i += 10) if (N.v[i] === STOFF.matt) N.v[i] = STOFF.strich;
   return N.fertig();
 }
 /* ---- Umgebung: Hügel, Bäume, Tribüne, Brücke am Start, Tafeln vor den Bremszonen ---- */
-export function umgebung(S) {
+export function umgebung(S, gross = false) {
   const N = new Netz(), R = zufall(11), x = S.x, z = S.z; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let i = 0; i < S.N; i++) { a = min(a, x[i]); b = max(b, x[i]); c = min(c, z[i]); d = max(d, z[i]); }
   const nah = (X, Z) => { let m = 1e12, k = 0; for (let i = 0; i < S.N; i += 6) { const q = (x[i] - X) ** 2 + (z[i] - Z) ** 2; if (q < m) { m = q; k = i; } } return [Math.sqrt(m), k]; }, huegel = (X, Z) => 16 * sin(X * .0037 + 1) * cos(Z * .0041) + 9 * sin(X * .009 + Z * .006) + 5 * cos(Z * .013 - X * .004);
   const Z0 = 26, nx = Math.ceil((b - a + 1800) / Z0), nz = Math.ceil((d - c + 1800) / Z0), H = [], weit = [], ort = (i, j) => [a - 900 + i * Z0, c - 900 + j * Z0]; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const [X, Z] = ort(i, j), [m, k] = nah(X, Z), t = min(1, max(0, (m - 34) / 260)), g = t * t * (3 - 2 * t), auf = min(1, max(0, (m - 300) / 700)); weit.push(m); H.push(S.y[k] - (m < 52 ? 1.6 : .25) + g * (huegel(X, Z) + 12) + auf * auf * 70 * (1 + .6 * sin(X * .006 + Z * .003))); }
   const id = (i, j) => j * (nx + 1) + i, k0 = N.zahl; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const [X, Z] = ort(i, j), h = (u, v) => H[id(max(0, min(nx, u)), max(0, min(nz, v)))], n = [h(i - 1, j) - h(i + 1, j), 2 * Z0, h(i, j - 1) - h(i, j + 1)], l = hypot(...n), t = .5 + .5 * sin(X * .021 + Z * .017) * cos(Z * .023), f = farbe('#43522d'), g = farbe('#646a3c'), w = min(1, max(0, (weit[id(i, j)] - 220) / 300)), W = farbe('#2f5426'); N.punkt([X, H[id(i, j)], Z], n.map(v => v / l), f.map((v, e) => (v + (g[e] - v) * t * .7) * (1 - w) + W[e] * w), STOFF.wiese); } for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const p = k0 + id(i, j); N.i.push(p, p + nx + 1, p + nx + 2, p, p + nx + 2, p + 1); }
   const boden = (X, Z) => { const u = (X - a + 900) / Z0, v = (Z - c + 900) / Z0, i = floor(u), j = floor(v), f = u - i, g = v - j, h = (p, q) => H[id(p, q)]; return (h(i, j) * (1 - f) + h(i + 1, j) * f) * (1 - g) + (h(i, j + 1) * (1 - f) + h(i + 1, j + 1) * f) * g; };
+  if (gross) return { netz: N.fertig(), boden, nah, mitte: [(a + b) / 2, (c + d) / 2], breite: max(b - a, d - c) + 400 };
   const baeume = [0, 1, 2].map(k => { const B = new Netz(), Q = zufall(k + 3), stamm = farbe('#4a3524'); B.rohr([[0, -.5, 0], [0, 2.4, 0]], .22, stamm, 0, 6); if (k < 2) for (let e = 0; e < 5; e++) { const w = e * 1.9 + k, r = 1.7 + Q() * .9, m = [cos(w) * 1.1 * (e > 0), 3.3 + e * .55, sin(w) * 1.1 * (e > 0)], g = farbe(['#3f6b28', '#4a7a2c'][k]).map(v => v * (.8 + Q() * .5)); B.haut(Array.from({ length: 6 }, (_, i) => Array.from({ length: 8 }, (_, j) => { const u = i / 5 * PI, q = -j / 8 * 2 * PI, s = r * (.88 + .24 * Q()); return [m[0] + sin(u) * cos(q) * s, m[1] + -cos(u) * s * .85, m[2] + sin(u) * sin(q) * s]; })), g, STOFF.wiese); } else for (let e = 0; e < 4; e++) { const y = 1.5 + e * 1.5, r = 2 - e * .42, g = farbe('#2d5530').map(v => v * (.8 + e * .15)); B.haut([Array.from({ length: 9 }, (_, j) => { const w = -j / 9 * 2 * PI; return [cos(w) * r, y, sin(w) * r]; }), Array.from({ length: 9 }, () => [0, y + 2.3, 0])], g, STOFF.wiese); } return B; });
   for (let n = 0, v = 0; n < 900 && v < 9000; v++) { const i = floor(R() * S.N), seite = R() < .5 ? -1 : 1, q = (seite < 0 ? S.wandL[i] : S.wandR[i]) + 14 + R() * R() * 190, p = S.punkt(i * S.ds, seite * q), [m] = nah(p.x, p.z); if (m < q - 9 || (i * S.ds < 420 || i * S.ds > S.laenge - 260) && seite < 0 && q < 75) continue; N.dazu(baeume[R() * 3 | 0], p.x, boden(p.x, p.z) - .2, p.z, .85 + R() * .9, R() * 6.3); n++; }
   /* Tribünen links an der Geraden */
