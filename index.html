@@ -26,10 +26,11 @@
 
 <main id="menue">
   <section id="mStart"><h1>The Car Forge</h1><p class="unter">Testfahrt auf dem Werkskurs</p><p id="laden"><i></i><span>Strecke wird gebaut …</span></p>
-    <nav id="wahl" hidden><button class="haupt" data-geh="los">Losfahren</button><button data-geh="schau">Autopilot zusehen</button><button data-geh="mSteuer">Steuerung</button><button data-geh="mEin">Einstellungen</button><button data-geh="mFehler">Fehler melden</button></nav><p id="tipp" hidden></p></section>
+    <nav id="wahl" hidden><button class="haupt" data-geh="los">Losfahren</button><button data-geh="schau">Autopilot zusehen</button><button data-geh="mSteuer">Steuerung</button><button data-geh="mEin">Einstellungen</button><button data-geh="mTest">Grafik-Test</button><button data-geh="mFehler">Fehler melden</button></nav><p id="tipp" hidden></p></section>
   <section id="mPause" hidden><h2>Pause</h2><nav><button class="haupt" data-geh="weiter">Weiterfahren</button><button data-geh="neu">Neu starten</button><button data-geh="mSteuer">Steuerung</button><button data-geh="mEin">Einstellungen</button><button data-geh="mFehler">Fehler melden</button><button data-geh="ende">Zum Startmenü</button></nav></section>
   <section id="mSteuer" class="breit" hidden><h2>Steuerung</h2><div class="inhalt" id="cSteuer"></div><button class="haupt" data-geh="heim">Fertig</button></section>
   <section id="mEin" class="breit" hidden><h2>Einstellungen</h2><div class="inhalt" id="cEin"></div><button class="haupt" data-geh="heim">Fertig</button></section>
+  <section id="mTest" class="breit" hidden><h2>Grafik-Test</h2><div class="inhalt"><p>Der Autopilot fährt mit jeder der vier Grafikstufen ein paar Sekunden. Das dauert rund eine Minute. Danach siehst du, wie flüssig dein Gerät jede Stufe schafft, und das Spiel nimmt die beste.</p><pre id="tDaten"></pre></div><button class="haupt" data-geh="test">Test starten</button><button data-geh="tKopie">Ergebnis kopieren</button><button data-geh="heim">Fertig</button></section>
   <section id="mFehler" class="breit" hidden><h2>Fehler melden</h2><div class="inhalt"><p>Beschreibe kurz, was passiert ist, und kopiere dann alles. Es wird nichts automatisch verschickt.</p><textarea id="fText" rows="3" placeholder="Was ist passiert?"></textarea><pre id="fDaten"></pre></div><button data-geh="kopie">Alles kopieren</button><button class="haupt" data-geh="heim">Fertig</button></section>
 </main>
 <script type="module" src="src/spiel/spiel.js"></script>

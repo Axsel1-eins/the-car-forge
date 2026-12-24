@@ -3,20 +3,27 @@
 Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte auf Deutsch, einfach formuliert.
 
 ## Stand
+- 25.12.2026: **Meilenstein 2 gebaut (0.2.0):** große Grafik mit three.js, neues Auto, volle Umgebung, Tag, Abend, Nacht, nass und Regen (nur Aussehen), vier Stufen mit automatischer Wahl, Grafik-Test. 43 Tests. **Offen: Messwert vom Handy des Besitzers.**
 - 24.12.2026: **Meilenstein 1 fertig:** ein Auto auf dem Werkskurs, alle Eingabearten, Messwerte, einfacher Motorsound, Autopilot, Menüs, „Fehler melden“. 37 Tests, darunter 90 Unfälle und ein nachgebauter Tastaturfahrer.
 - Online: https://axsel1-eins.github.io/the-car-forge/ (öffentliches Repository, Rechte siehe unten, beides vom Besitzer freigegeben).
 
 ## Aufbau
 - `src/kern/`: Rechenkern ohne Browser. SI-Einheiten, Achsen am Auto x vorwärts, y oben, z rechts, fester Takt 1/500 s, nur eigene Rechenfunktionen aus `mathe.js` (Tests prüfen das). `daten.js` hält die Autos, Annahmen sind dort markiert.
-- `src/spiel/`: `spiel.js` Ablauf und Menüs, `bild.js` eigener WebGL2-Zeichner, `modelle.js` alle 3D-Modelle, `eingabe.js`, `klang.js`, `messen.js`.
+- `src/spiel/`: `spiel.js` Ablauf und Menüs, `grafik.js` große Grafik (three.js), `bild.js` einfacher WebGL2-Zeichner als Ersatz mit denselben Anschlüssen, `wagen.js` Auto und Lackierung, `umwelt.js` Bauten, Bäume, Zuschauer, `texturen.js` Oberflächen, `modelle.js` Strecke, Land und altes Auto, `eingabe.js`, `klang.js`, `messen.js`.
+- `lib/three/`: unveränderter Teil von three.js 0.188.0. Namen wie `three/webgpu` löst die Bausteinliste (importmap) in `index.html` auf.
 - Kein Bauschritt: ES-Module direkt aus `index.html`. Tests: `npm test`.
+- Zum Prüfen: `?stufe=0..3`, `?webgl`, `?alt` (einfacher Zeichner), `?zeit=nacht`, `?nass=2`, `?zeitlich` (zeitliches Hochrechnen); `forge.schau = [[Auge], [Ziel], Winkel]` stellt die Kamera frei, Maße am Auto.
 
 ## Entscheidungen
 - Eigenes Projekt, getrennt von Platsch. Name „The Car Forge“ (nicht Apexwerk, ohne Plus).
 - Rechte: Spiel und Website nur spielen, alle Rechte vorbehalten. Nur `src/kern/` dürfen andere verwenden (PolyForm Noncommercial).
 - Ziel des Besitzers: Mit der Engine soll man im Prinzip ein Formelauto entwerfen können. Darum kommen in den Teile-Editor auch echte Querlenker (Meilenstein 5), und jedes Teilmodell wird gegen veröffentlichte Messwerte geprüft.
 - Gleiches Rechnen auf jedem Gerät, darum eigene Funktionen für Sinus und Co. Keine Gegner, die je nach Abstand schneller werden.
-- Grafik in Meilenstein 1: eigener WebGL2-Zeichner. Für Meilenstein 2 ist three.js mit WebGPU geplant, der Download ist noch nicht freigegeben.
+- Kantenglättung: vier Proben je Bildpunkt statt zeitlichem Hochrechnen. Beim Fahren verglichen: gleich schnell, aber viel schärfer. Hochrechnen (TAAU) bleibt als `?zeitlich` erhalten.
+- Bremse ist der Prozessor, nicht die Grafikkarte: Jeder Zeichenbefehl kostet rund 0,01 ms. Darum große Felder, ein gemeinsamer Stoff für Bauten (`BUENDEL`) und Scharen für alles, was oft vorkommt. Bäume, Gras und Leute liegen auf Ebene 1 und fehlen im Vorlauf für den Umgebungsschatten.
+- Rechenzeit messen: Unterschied zwischen 2 und 10 Bildern am Stück (`rechenzeit()`). three.js zeichnet je Takt nur einmal, darum vorher `B.weiter()`.
+- Texturen an Nähten: Ableitungen vor dem `select` ausrechnen und mit `.grad()` übergeben, sonst gibt es gepunktete Linien.
+- Auto nach Reglement: höchstens 1,90 m breit, Frontflügel 1,80 m (Test prüft das). Alle Werbenamen sind erfunden.
 - Bewegungsunschärfe beim Fahren ab Werk aus, der Besitzer mag keine unscharfen Bilder.
 - Force Feedback nur über WebHID, also nur in Chrome und Edge am PC.
 - GitHub Pages kann keine eigenen Kopfzeilen senden, darum kein gemeinsamer Speicher zwischen Fäden.
@@ -38,10 +45,11 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Parc fermé: am FIA-Text (Abschnitt B) prüfen, bevor das Rennwochenende gebaut wird.
 
 ## Bekannte Grenzen
-- Reifentemperatur, Verschleiß, Schäden und Wetter fehlen noch. Reifenform und Dämpfer sind Annahmen.
+- Reifentemperatur, Verschleiß, Schäden und Wetter fehlen noch. Nässe und Regen ändern nur das Bild. Bremsglut ist geschätzt, nicht gerechnet. Nasse Straße spiegelt Himmel und Licht, aber noch keine Autos und Mauern. Reifenform und Dämpfer sind Annahmen.
 - Auf echten Handys, Controllern und Lenkrädern noch nicht geprüft, nur mit nachgebauten Eingaben.
 - Offline und Installieren sind in Edge am PC geprüft, auf Handys noch nicht.
+- Browser nehmen bei zwei Grafikkarten oft die eingebaute. Messwerte in Full HD auf der eingebauten Radeon 780M: Mittel 7 ms, Schön 11 ms je Bild.
 
 ## Nächste Schritte
-1. Meilenstein 2: Grafiktest mit Auto und Streckenabschnitt, gemessen auf PC und Handy. Vorher den Download von three.js freigeben lassen.
+1. Messwert vom Handy abwarten (Startmenü → Grafik-Test → Ergebnis kopieren), Stufen danach nachstellen.
 2. Danach Reifen (Temperatur, Verschleiß, Mischungen), Aerodynamik, Teile-Editor.

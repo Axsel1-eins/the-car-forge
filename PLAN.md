@@ -104,6 +104,6 @@ Jeder ist einzeln spielbar, wird getestet, hochgeladen und danach ehrlich beschr
 ## 7. Freigaben
 
 1. **Öffentliches Repository `the-car-forge`:** freigegeben. Spiel und Website darf man nur spielen, nur die Physik-Engine in `src/kern/` dürfen andere verwenden (PolyForm Noncommercial).
-2. **Download von three.js 0.188.0** aus dem offiziellen npm-Verzeichnis, entpackt 19,2 MB: noch offen, gebraucht ab Meilenstein 2. Ins Spiel kommt nur der nötige Teil.
+2. **Download von three.js 0.188.0** aus dem offiziellen npm-Verzeichnis: freigegeben am 24.12.2026, geladen und mit der Prüfsumme des Verzeichnisses verglichen. Im Spiel liegt nur der nötige Teil unter `lib/three/` (MIT-Lizenz).
 
 **Für Meilenstein 2 brauche ich dich einmal:** Link am Handy öffnen und den Messwert zurückschicken, denn dein Handy kann ich nicht selbst bedienen.
