@@ -1,7 +1,7 @@
 /* Formen aus Code: Strecke, Landschaft und Auto als Dreiecksnetze.
    Unabhängig davon, womit gezeichnet wird. Ein Punkt hat 10 Zahlen: Ort 3, Normale 3, Farbe 3, Stoff 1. */
 import { zufall } from '../kern/mathe.js';
-export const STOFF = { matt: 0, lack: 1, asphalt: 2, wiese: 3, licht: 4, karbon: 5, gummi: 6, kies: 7, metall: 8 };
+export const STOFF = { matt: 0, lack: 1, asphalt: 2, wiese: 3, licht: 4, karbon: 5, gummi: 6, kies: 7, metall: 8, lackiert: 9, reifen: 10, spiegel: 11, stoff: 12, helm: 13, visier: 14, scheibe: 15, schirm: 16 };
 const { sin, cos, PI, hypot, abs, min, max, floor } = Math;
 export const farbe = h => { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v < .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return [f(n >> 16), f(n >> 8 & 255), f(n & 255)]; };
 

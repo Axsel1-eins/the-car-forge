@@ -3,7 +3,7 @@
 const VS = `#version 300 es
 layout(location=0) in vec3 ort; layout(location=1) in vec3 nor; layout(location=2) in vec3 far; layout(location=3) in float art;
 uniform mat4 uSicht, uLage, uLicht; out vec3 vOrt, vNor, vFar, vEigen; out vec4 vSchatten; flat out int vArt;
-void main() { vec4 w = uLage * vec4(ort, 1.); vOrt = w.xyz; vEigen = ort; vNor = mat3(uLage) * nor; vFar = far; vArt = int(art + .5); vSchatten = uLicht * vec4(w.xyz + normalize(vNor) * .02, 1.); gl_Position = uSicht * w; }`;
+void main() { vec4 w = uLage * vec4(ort, 1.); vOrt = w.xyz; vEigen = ort; vNor = mat3(uLage) * nor; vFar = far; vArt = int(art + .5); vArt = vArt < 9 ? vArt : vArt == 10 ? 6 : vArt == 12 || vArt == 15 ? 0 : vArt == 16 ? 4 : vArt == 11 ? 8 : 1; vSchatten = uLicht * vec4(w.xyz + normalize(vNor) * .02, 1.); gl_Position = uSicht * w; }`;
 const FS = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
 in vec3 vOrt, vNor, vFar, vEigen; in vec4 vSchatten; flat in int vArt; uniform vec3 uAuge, uSonne; uniform sampler2DShadow uTiefe; uniform vec4 uFlecken[4]; uniform float uGlut; out vec4 aus;
