@@ -4,7 +4,7 @@ Stand: 24.12.2026. Es ist noch nichts gebaut. Der Bau beginnt erst mit deinem OK
 
 ## 1. Was taugt vom vorhandenen Code?
 
-Kurz: **Die Physik von Platsch taugt für dieses Spiel nicht, die Werkzeuge drumherum schon.** Etwa ein Zehntel ist brauchbar, der Rest wird neu gebaut.
+Kurz: **Die Physik von Platsch taugt für dieses Spiel nicht, die Werkzeuge drumherum schon.** Nur ein kleiner Teil ist brauchbar, der Rest wird neu gebaut.
 
 | Baustein | Urteil | Warum |
 |---|---|---|
