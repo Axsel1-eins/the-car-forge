@@ -122,3 +122,6 @@ addEventListener('pointerdown', ev => { if (ev.pointerType === 'touch' && ein &&
 
 window.forge = { get auto() { return auto; }, get S() { return S; }, get B() { return B; }, get ein() { return ein; }, get fahrer() { return fahrer; }, get M() { return M; }, set, GEH, get fps() { return fps; }, get stufe() { return stufe; }, get gueltig() { return gueltig; }, get letzte() { return letzte; }, bericht };      // zum Prüfen
 bauen().catch(f => { merke(f.stack || f); $('#laden').innerHTML = '<span></span>'; $('#laden span').textContent = /WebGL2/.test(f.message) ? 'Dieser Browser kann keine 3D-Grafik (WebGL2). Bitte einen aktuellen Browser nehmen.' : 'Das Spiel konnte nicht starten: ' + f.message; console.error(f); });
+
+/* Offline spielen und installieren: erst nach dem Laden, damit der Start nicht langsamer wird */
+if ('serviceWorker' in navigator && isSecureContext) addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(f => merke('Offline-Speicher: ' + f.message)), 1500));

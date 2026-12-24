@@ -79,7 +79,7 @@ Jeder ist einzeln spielbar, wird getestet, hochgeladen und danach ehrlich beschr
 | **2** | **Grafik-Test.** Ein ausgearbeitetes Auto und ein Streckenabschnitt mit Tag, Nacht und nasser Straße, vier Grafikstufen mit automatischer Wahl | auf deinem PC 60 Bilder/s gemessen, auf deinem Handy ein Messwert von dir |
 | 3 | Reifen: Temperatur in Schichten, Verschleiß, Mischungen, Druck, Gummi auf der Linie | Fahrstil und Setup verändern Rundenzeiten nachvollziehbar |
 | 4 | Aerodynamik: Rechenkern, Windkanal, Windschatten, aktive Flügel | Wirbelgitter trifft bekannte Lösungen |
-| 5 | Teile-Editor: Form, Material, Festigkeit, Prüfstand, Vergleich, Teilen per Link, Standardteile, Tutorial | eigene Teile sind sichtbar, wiegen, brechen und wirken |
+| 5 | Teile-Editor: Form, Material, Festigkeit, Prüfstand, Vergleich, Teilen per Link, Standardteile, Tutorial. **Echte Querlenker** statt der vereinfachten Federung: Anlenkpunkte selbst setzen, daraus folgen Sturz, Spur, Rollzentrum, Brems- und Beschleunigungsnicken und die Kräfte in den Lenkern | eigene Teile sind sichtbar, wiegen, brechen und wirken; die Radstellung beim Einfedern stimmt mit der geometrisch berechneten Lösung überein |
 | 6 | Reglement, Budget, Setup-Menü und Renningenieur | unerlaubte Teile werden verständlich abgelehnt |
 | 7 | Rennbetrieb: Training, Qualifying, Rennen, Sprint, Start, Boxenstopps, Flaggen, Safety Car, Strafen, Rückspulen, Zeitfahren mit Ghost | ein ganzes Wochenende ist spielbar |
 | 8 | KI-Fahrer mit derselben Physik wie du, eigenem Stil und einstellbarer Stärke; Splitscreen | faire Rennen ohne versteckte Hilfen |

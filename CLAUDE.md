@@ -3,8 +3,8 @@
 Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte auf Deutsch, einfach formuliert.
 
 ## Stand
-- 24.12.2026: **Meilenstein 1 fertig:** ein Auto auf dem Werkskurs, alle Eingabearten, Messwerte, einfacher Motorsound, Autopilot, Menüs, „Fehler melden“. 35 Tests, darunter 90 Unfälle und ein nachgebauter Tastaturfahrer.
-- Öffentliches Repository und die Rechte (siehe unten) sind vom Besitzer freigegeben.
+- 24.12.2026: **Meilenstein 1 fertig:** ein Auto auf dem Werkskurs, alle Eingabearten, Messwerte, einfacher Motorsound, Autopilot, Menüs, „Fehler melden“. 37 Tests, darunter 90 Unfälle und ein nachgebauter Tastaturfahrer.
+- Online: https://axsel1-eins.github.io/the-car-forge/ (öffentliches Repository, Rechte siehe unten, beides vom Besitzer freigegeben).
 
 ## Aufbau
 - `src/kern/`: Rechenkern ohne Browser. SI-Einheiten, Achsen am Auto x vorwärts, y oben, z rechts, fester Takt 1/500 s, nur eigene Rechenfunktionen aus `mathe.js` (Tests prüfen das). `daten.js` hält die Autos, Annahmen sind dort markiert.
@@ -14,12 +14,14 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 ## Entscheidungen
 - Eigenes Projekt, getrennt von Platsch. Name „The Car Forge“ (nicht Apexwerk, ohne Plus).
 - Rechte: Spiel und Website nur spielen, alle Rechte vorbehalten. Nur `src/kern/` dürfen andere verwenden (PolyForm Noncommercial).
+- Ziel des Besitzers: Mit der Engine soll man im Prinzip ein Formelauto entwerfen können. Darum kommen in den Teile-Editor auch echte Querlenker (Meilenstein 5), und jedes Teilmodell wird gegen veröffentlichte Messwerte geprüft.
 - Gleiches Rechnen auf jedem Gerät, darum eigene Funktionen für Sinus und Co. Keine Gegner, die je nach Abstand schneller werden.
 - Grafik in Meilenstein 1: eigener WebGL2-Zeichner. Für Meilenstein 2 ist three.js mit WebGPU geplant, der Download ist noch nicht freigegeben.
 - Bewegungsunschärfe beim Fahren ab Werk aus, der Besitzer mag keine unscharfen Bilder.
 - Force Feedback nur über WebHID, also nur in Chrome und Edge am PC.
 - GitHub Pages kann keine eigenen Kopfzeilen senden, darum kein gemeinsamer Speicher zwischen Fäden.
 - Mauern haben einen Fangzaun ohne Höhengrenze. Beim Zurückfedern ist die Kraft viel kleiner, sonst gewann das Auto bei Unfällen Energie.
+- `sw.js`: mit Netz immer die neueste Fassung, ohne Netz die gespeicherte. Neue Dateien dort in die Liste eintragen (`tests/app.test.js` prüft das).
 - Lenkhilfe: hält das Rad rund um die echte Bewegungsrichtung der Vorderachse, höchstens beim besten Schräglauf.
 
 ## Reglement 2026 (FIA Abschnitt C, Ausgabe 17 vom 28.04.2026)
@@ -38,7 +40,7 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 ## Bekannte Grenzen
 - Reifentemperatur, Verschleiß, Schäden und Wetter fehlen noch. Reifenform und Dämpfer sind Annahmen.
 - Auf echten Handys, Controllern und Lenkrädern noch nicht geprüft, nur mit nachgebauten Eingaben.
-- Noch nicht als App installierbar und nicht offline.
+- Offline und Installieren sind in Edge am PC geprüft, auf Handys noch nicht.
 
 ## Nächste Schritte
 1. Meilenstein 2: Grafiktest mit Auto und Streckenabschnitt, gemessen auf PC und Handy. Vorher den Download von three.js freigeben lassen.

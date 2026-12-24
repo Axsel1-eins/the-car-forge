@@ -10,6 +10,7 @@ Ein Formel-Rennspiel im Browser mit echter Fahrphysik. Später baust du deine Fa
 - Fahrphysik mit 500 Schritten je Sekunde: Reifen mit Schlupf, Federung, Abtrieb, Verbrennungsmotor mit Hybrid, Differential, Bremsen
 - Tastatur, Controller mit Vibration, Lenkrad mit Pedalen, Touch und Neigen
 - Fahrhilfen: Automatik, Schlupfregelung, Blockierschutz, Lenkhilfe, Ideallinie
+- Als App installierbar und nach dem ersten Laden ohne Internet spielbar
 - Messwerte beim Fahren, fünf Kameras, Motorsound, Rundenzeiten
 - „Fehler melden“ stellt alle nötigen Angaben als Text zum Kopieren zusammen
 
