@@ -15,6 +15,10 @@ Wird erst eingebaut, wenn der Besitzer es sagt.
 - Rallye: Allrad, lange Federwege, Schotter und Schnee, Sprünge, Strecken von A nach B, Beifahrer mit Ansagen
 - Reihenfolge als Vorschlag, noch nicht bestätigt: erst der Formelwagen, dann Supercars und normale Autos, dann Rallye
 
+- Strecken-Editor: Strecken aus Geraden, Kurven und Höhen selbst bauen und teilen
+- Mods als reine Daten: Autos, Motoren und Strecken als Werte austauschen, ohne fremden Programmcode
+- Eigener Motor in der Werkstatt: Zylinder, Zündfolge und Turbo ändern Leistung und Klang (`klang.js` rechnet den Klang schon aus dem Bau)
+
 ## Wohin es gehen soll (Worte des Besitzers)
 
 - „die Physiks engine soll eh zum stärksten Gerät werden was die Website zu bieten hat und sie soll eigentlich größsten Teils als Simulator dienen“

@@ -1,5 +1,5 @@
 /* Fahrzeugdaten. „gemessen“ heißt: aus einer Quelle. „Annahme“ heißt: von mir plausibel gewählt und so gekennzeichnet. */
-import { ROHLING_LUFT } from './rohling-luft.js'; import { ENTWURF } from './form.js';
+import { ROHLING_LUFT, ROHLING_LAST } from './rohling-luft.js'; import { ENTWURF } from './form.js';
 const GAENGE = (oben, unten) => [1, 0.795, 0.655, 0.555, 0.478, 0.416, 0.366, 0.327].map(v => unten + (v - 0.327) / 0.673 * (oben - unten));
 /* Fünf Mischungen. fenster: Oberfläche in °C mit voller Haftung, aus den Arbeitsbereichen von Pirelli (Saison 2019: 110–140, 110–135, 105–135, 90–120, 85–115 °C),
    innen um 5 und 10 Grad enger wie bei West/Limebeer; ruhe: Temperatur mit dem kleinsten Abrieb; tempo: Abrieb gegenüber der weichsten Mischung (Annahme aus üblichen Laufzeiten);
@@ -35,7 +35,7 @@ export const VERGLEICH = {
 export const ROHLING = {
   name: 'Rohling 01', masse: 768, lf: 1.82, lr: 1.56, hs: 0.30, spurV: 1.62, spurH: 1.56,      // Mindestmasse mit Reifen und Radstand unter 3,40 m nach Regel, Aufteilung 46 : 54
   Ixx: 125, Iyy: 1040, Izz: 960, Ixy: 8,
-  luft: { rho: 1.2, seite: 1.4, hoehe: 0.32 }, luftfeld: ROHLING_LUFT,      // Abtrieb und Widerstand rechnet luft.js aus der Form; nur die Seitenkraft ist eine Annahme
+  luft: { rho: 1.2, seite: 1.4, hoehe: 0.32 }, luftfeld: ROHLING_LUFT, last: ROHLING_LAST,      // Abtrieb und Widerstand rechnet luft.js aus der Form; nur die Seitenkraft ist eine Annahme
   rad: { RV: 0.3525, RH: 0.355, mV: 19, mH: 23, JV: 1.0, JH: 1.25, kt: 280000, ct: 700 },
   reifenV: { Fz0: 3000, mux: 1.62, muy: 1.80, dmu: -5e-5, C: 1.5, E: -1, kappa: 0.1075, alpha: 0.153, kLast: -0.08, lx: 0.12, ly: 0.32, nachlauf: 0.035 },
   reifenH: { Fz0: 3000, mux: 1.90, muy: 2.08, dmu: -5e-5, C: 1.5, E: -1, kappa: 0.1075, alpha: 0.141, kLast: -0.08, lx: 0.12, ly: 0.36, nachlauf: 0.035 },

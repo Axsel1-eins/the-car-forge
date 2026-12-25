@@ -1,7 +1,7 @@
 /* Teile, die der Spieler selbst baut: Aus Form, Material und Wandstärke werden Gewicht, Festigkeit, Verformung und Preis. Danach wird daraus das ganze Auto.
    Flügel und Streben sind hohl, gerechnet als Balken mit dünner Wand (Euler und Bernoulli), Streben zusätzlich auf Knicken. Der Unterboden ist eine Platte mit leichtem Kern.
    Kräfte in Newton, Längen in Metern, Drücke in Pascal. */
-import { klemm, pow, PI } from './mathe.js'; import { ENTWURF, blatt, kurve } from './form.js'; import { Aufhaengung } from './lenker.js';
+import { klemm, pow, PI } from './mathe.js'; import { ENTWURF, blatt, kurve } from './form.js'; import { Aufhaengung } from './lenker.js'; import { rechne } from './luft.js';
 const G = 9.81;
 
 /* Dichte kg/m³, E-Modul, Zug- und Druckfestigkeit in Pa, Preis fertig verarbeitet in € je kg, muede: wie schnell Wechsellast schadet (Hochzahl der Wöhlerlinie, klein heißt schnell).
@@ -61,15 +61,18 @@ export const haelt = (sicher, stoff, km = 4.33) => klemm(pow(Math.max(.01, siche
 /* ---- Linienlast der Blätter aus dem Aerodynamik-Rechner ---- */
 export function linienlast(r, art) { const s = r.s, L = {}; for (const f of s.fl) if (f.name.startsWith(art) && !f.name.endsWith('platte')) { const P = []; for (const S of f.streifen) { const u = f.P[0][S.j][2], v = f.P[0][S.j + 1][2], z = (u + v) / 2, b = Math.abs(v - u); P.push([z, Math.max(0, -S.F[1] / 2 / b)]); } P.sort((a, b) => a[0] - b[0]); L[+f.name.slice(art.length)] = P; } return Object.keys(L).sort().map(k => L[k]); }
 
+/* Alle Lasten eines Entwurfs bei Renntempo, Bodenabstand wie auf einer schnellen Geraden */
+export function lasten(E, d, r = rechne(E, d, { hv: .02, hh: .045 })) { return { vorn: linienlast(r, 'vorn'), heck: linienlast(r, 'heck'), verlauf: r.boden.verlauf.map(([x, c]) => [x, c]) }; }
+
 /* ---- Das ganze Auto ---- Grundauto ohne diese Teile, so gerechnet, dass mit den Standardteilen genau die Daten des Rohlings herauskommen */
 const BALLAST0 = 6, BALLASTHOEHE = .045;
 const punkte = (T, d) => [[T.vorn.masse, d.lf + T.vorn.x, T.vorn.y], [T.heck.masse, -d.lr + T.heck.x, T.heck.y], [T.boden.masse, T.boden.x, T.boden.y], [T.lenkerV.masse, d.lf, T.lenkerV.y], [T.lenkerH.masse, -d.lr, T.lenkerH.y]];
 export const radmass = (d, vorn) => { const g = d.masse * G / (d.lf + d.lr); return { R: vorn ? d.rad.RV : d.rad.RH, tief: g * (vorn ? d.lr : d.lf) / 2 / d.rad.kt, spur: vorn ? d.spurV : d.spurH }; };
 /* Alle Teile eines Entwurfs bewerten. last: { vorn, heck, verlauf } vom Aerodynamik-Rechner */
-export function bewerte(E, d, last = {}) { return { vorn: fluegel(E.vorn, 'vorn', last.vorn), heck: fluegel(E.heck, 'heck', last.heck), boden: unterboden(E.boden, d, last.verlauf), lenkerV: streben(E.lenkerV, true, radmass(d, true)), lenkerH: streben(E.lenkerH, false, radmass(d, false)) }; }
+export function bewerte(E, d, last = d.last || {}) { return { vorn: fluegel(E.vorn, 'vorn', last.vorn), heck: fluegel(E.heck, 'heck', last.heck), boden: unterboden(E.boden, d, last.verlauf), lenkerV: streben(E.lenkerV, true, radmass(d, true)), lenkerH: streben(E.lenkerH, false, radmass(d, false)) }; }
 let GRUND = null; const grund = d => { if (GRUND?.d === d) return GRUND; const T = bewerte(ENTWURF, d), P = [...punkte(T, d), [BALLAST0, 0, BALLASTHOEHE]]; let m = 0, x = 0, y = 0, Ix = 0, Iy = 0, Iz = 0, Ixy = 0; for (const [a, b, c] of P) { const h = c - d.hs; m += a; x += a * b; y += a * h; Ix += a * h * h; Iy += a * b * b; Iz += a * (b * b + h * h); Ixy += a * b * h; } const M = d.masse - m, X = -x / M, Y = -y / M; return GRUND = { d, T, M, X, Y, Ixx: d.Ixx - Ix, Iyy: d.Iyy - Iy, Izz: d.Izz - Iz, Ixy: d.Ixy - Ixy }; };
 /* Fahrzeugdaten aus einem Entwurf. feld: Kennfeld der Luft, last: Linienlasten; beides aus dem Rechner im Hintergrund */
-export function wagenDaten(E, d, feld = d.luftfeld, last = {}) {
+export function wagenDaten(E, d, feld = d.luftfeld, last = d.last || {}) {
   const g = grund(d), T = bewerte(E, d, last), P = punkte(T, d); let m = g.M + P.reduce((a, p) => a + p[0], 0); const ballast = Math.max(0, d.masse - m); P.push([ballast, klemm(E.ballast || 0, -1.3, 1.3), BALLASTHOEHE]); m += ballast; const x = (g.M * g.X + P.reduce((a, p) => a + p[0] * p[1], 0)) / m, y = (g.M * g.Y + P.reduce((a, p) => a + p[0] * (p[2] - d.hs), 0)) / m; let Ixx = g.Ixx, Iyy = g.Iyy, Izz = g.Izz, Ixy = g.Ixy; for (const [a, b, c] of P) { const h = c - d.hs; Ixx += a * h * h; Iyy += a * b * b; Izz += a * (b * b + h * h); Ixy += a * b * h; } Ixx -= m * y * y; Iyy -= m * x * x; Izz -= m * (x * x + y * y); Ixy -= m * x * y;
   const l = T.lenkerV.stirn + T.lenkerH.stirn, l0 = g.T.lenkerV.stirn + g.T.lenkerH.stirn, rund = (v, n) => Math.round(v * n) / n;
   return { teile: T, ballast, kosten: Object.values(T).reduce((a, t) => a + t.kosten, 0), d: { ...d, masse: rund(m, 1e4), lf: rund(d.lf - x, 1e6), lr: rund(d.lr + x, 1e6), hs: rund(d.hs + y, 1e6), Ixx: rund(Ixx, 1e3), Iyy: rund(Iyy, 1e3), Izz: rund(Izz, 1e3), Ixy: rund(Ixy, 1e3), rad: { ...d.rad, mV: d.rad.mV + (T.lenkerV.masse - g.T.lenkerV.masse) / 4, mH: d.rad.mH + (T.lenkerH.masse - g.T.lenkerH.masse) / 4 }, lenkerV: E.lenkerV, lenkerH: E.lenkerH, luftfeld: { ...feld, cwRest: feld.cwRest + .08 * (l / l0 - 1), lf: d.lf }, fest: { vorn: T.vorn.qBruch * FLIEGT, boden: T.boden.qBruch * FLIEGT, heck: T.heck.qBruch * FLIEGT, stossV: 3.2 * Math.sqrt(T.vorn.stoss / g.T.vorn.stoss), stossH: 4.5 * Math.sqrt(T.heck.stoss / g.T.heck.stoss), radV: T.lenkerV.R.map(r => [r.zug * FLIEGT, r.druck * FLIEGT]), radH: T.lenkerH.R.map(r => [r.zug * FLIEGT, r.druck * FLIEGT]) } } };

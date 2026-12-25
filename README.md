@@ -1,6 +1,6 @@
 # The Car Forge
 
-Ein Formel-Rennspiel im Browser mit echter Fahrphysik. Später baust du deine Fahrzeugteile selbst, und jede Entscheidung wirkt sich auf das Fahren aus.
+Ein Formel-Rennspiel im Browser mit echter Fahrphysik. Du baust deine Fahrzeugteile selbst, und jede Entscheidung wirkt sich auf das Fahren aus.
 
 **Spielen:** https://axsel1-eins.github.io/the-car-forge/
 
@@ -9,6 +9,8 @@ Ein Formel-Rennspiel im Browser mit echter Fahrphysik. Später baust du deine Fa
 - Ein Formelwagen auf dem Werkskurs, einer erfundenen Teststrecke mit 4,3 km
 - Fahrphysik mit 500 Schritten je Sekunde: Reifen mit Schlupf, Federung, Abtrieb, Verbrennungsmotor mit Hybrid, Differential, Bremsen
 - Aerodynamik aus der Form des Autos: Flügel mit dem Wirbelgitterverfahren, Unterboden als Kanal, Klappen, die auf Geraden flach werden, und Windschatten
+- Werkstatt: Flügel, Unterboden und Aufhängung selbst formen, Material wählen, auf dem Prüfstand bis zum Bruch belasten, einbauen, speichern und als Link teilen
+- Aufhängung mit echten Querlenkern: Aus den Anlenkpunkten folgen Sturz, Spur, Rollzentrum und die Kräfte in jeder Strebe. Zu schwache Teile brechen beim Fahren
 - Windkanal: Flügel einstellen, Rauch und Druck ansehen, zwei Versionen vergleichen, ins Auto übernehmen
 - Tastatur, Controller mit Vibration, Lenkrad mit Pedalen, Touch und Neigen
 - Reifen mit Temperatur, Druck und Verschleiß, fünf Mischungen, dazu Gummi, der sich auf der Ideallinie sammelt

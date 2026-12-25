@@ -1,44 +1,22 @@
 /* Windkanal: Das Auto steht in einer Halle auf dem Laufband. Links die Regler und Messwerte, rechts das Auto mit Rauch oder Druckfarben.
    Gerechnet wird im Hintergrund (arbeiter.js), hier ist nur die Anzeige. */
-import { Netz, STOFF, farbe } from './modelle.js'; import { rauchNetz, cpFarbe, TEILE, CPMIN } from './kanal-rechner.js'; import { kennfeld, STUETZEN } from '../kern/luft.js'; import { mitWinkel, standhoehe } from '../kern/form.js'; import { ROHLING } from '../kern/daten.js'; import { lage } from './bild.js';
-const { sin, cos, PI, hypot, min, max, abs, round, sign } = Math, klemm = (v, a, b) => v < a ? a : v > b ? b : v, el = (t, k = '', h = '') => { const e = document.createElement(t); if (k) e.className = k; if (h) e.innerHTML = h; return e; }, zahl = v => round(v).toLocaleString('de-AT').replace(/^-/, '−'), komma = (v, n = 1) => v.toFixed(n).replace('.', ',').replace('-', '−');
-const NAMEN = { vorn: 'Frontflügel', boden: 'Unterboden', heck: 'Heckflügel', rumpf: 'Karosserie', raeder: 'Räder' }, ORT = [0, 500, 0], RHO = ROHLING.luft.rho, GRAD = PI / 180;
+import { rauchNetz, cpFarbe, TEILE, CPMIN } from './kanal-rechner.js'; import { mitWinkel } from '../kern/form.js'; import { ROHLING } from '../kern/daten.js'; import { lage } from './bild.js'; import { Buehne, ORT, EINS } from './halle.js'; import { rechneFeld, neuerArbeiter } from './rechnen.js';
+const { sin, cos, PI, max, abs, round, min } = Math, klemm = (v, a, b) => v < a ? a : v > b ? b : v, el = (t, k = '', h = '') => { const e = document.createElement(t); if (k) e.className = k; if (h) e.innerHTML = h; return e; }, zahl = v => round(v).toLocaleString('de-AT').replace(/^-/, '−'), komma = (v, n = 1) => v.toFixed(n).replace('.', ',').replace('-', '−');
+const NAMEN = { vorn: 'Frontflügel', boden: 'Unterboden', heck: 'Heckflügel', rumpf: 'Karosserie', raeder: 'Räder' }, RHO = ROHLING.luft.rho, GRAD = PI / 180;
 export const VORGABE_KANAL = { tempo: 250, hv: 20, hh: 45, flach: 0, art: 'abtrieb', rauch: 'mitte', druck: false };
 
-/* ---- Halle ---- Alles zeigt nach innen, von außen sieht man durch die Wände hindurch */
-function halle() {
-  const N = new Netz(), M = STOFF.matt, wand = farbe('#c3c9d0'), hell = farbe('#e6e9ec'), dunkel = farbe('#3b4149'), boden = farbe('#4b525b'), fuge = farbe('#7f8892'), glut = farbe('#ff7a2f'), X0 = -10, X1 = 8.6, Z = 6.4, H = 5.6;
-  N.viereck([-40, 0, 40], [40, 0, 40], [40, 0, -40], [-40, 0, -40], boden, STOFF.glatt); N.viereck([X0, H, -Z], [X1, H, -Z], [X1, H, Z], [X0, H, Z], dunkel, M);
-  for (const v of [-1, 1]) { const w = (x0, x1, y0, y1, f, t = 0, s = M) => { const z = v * (Z - t), P = [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]]; v < 0 ? N.viereck(...P, f, s) : N.viereck(P[1], P[0], P[3], P[2], f, s); }; w(X0, X1, 0, 1.1, wand); w(X0, X1, 1.1, 1.32, glut); w(X0, X1, 1.32, H, hell); for (let x = X0 + 1.55; x < X1; x += 1.55) w(x, x + .025, 1.32, H, fuge, .01); if (v < 0) { w(-3.4, 2.6, 1.75, 3.35, dunkel, .02); for (let i = 0; i < 4; i++) w(-3.3 + i * 1.475, -3.3 + i * 1.475 + 1.375, 1.85, 3.25, farbe('#1a2a38'), .03, STOFF.lack); } }
-  /* Leuchtbänder an der Decke */
-  for (const z of [-3.6, -1.2, 1.2, 3.6]) for (let x = X0 + 1; x < X1 - 2; x += 3) { N.kasten([x, H - .10, z - .24], [x + 2.5, H - .02, z + .24], dunkel, M); N.viereck([x + .06, H - .105, z - .18], [x + 2.44, H - .105, z - .18], [x + 2.44, H - .105, z + .18], [x + .06, H - .105, z + .18], farbe('#fdfcf8'), STOFF.licht); }
-  /* Düse vorne und Auffang hinten: Wand mit runder Öffnung, dahinter der Kanal */
-  const ring = (x, b, y0, y1, n, e) => Array.from({ length: n }, (_, j) => { const w = j / n * 2 * PI, c = cos(w), s = sin(w); return [x, (y0 + y1) / 2 + sign(s) * abs(s) ** (2 / e) * (y1 - y0) / 2, sign(c) * abs(c) ** (2 / e) * b]; }), n = 72;
-  for (const [x, v, b, h, tief, b2, h2] of [[X1, 1, 2.5, 3.0, 4.6, 4.6, 5.0], [X0, -1, 3.0, 3.6, 5, 2.4, 3.1]]) {
-    const y0 = .02, R = [ring(x, Z, 0, H, n, 40), ring(x, b + .16, y0, h + .16, n, 7), ring(x, b + .16, y0, h + .16, n, 7), ring(x + .16 * v, b, y0, h, n, 7)], K = Array.from({ length: 9 }, (_, i) => { const t = i / 8, u = t * t * (3 - 2 * t); return ring(x + v * (.16 + tief * t), b + (b2 - b) * u, y0 - (v > 0 ? .4 * u : 0), h + (h2 - h) * u, n, 7); }), um = r => v > 0 ? r : r.map(q => [...q].reverse()); N.haut(um(R.slice(0, 2)), wand, M); N.haut(um(R.slice(2)), glut, M); N.haut(um(K), farbe('#8d96a0'), M);
-    const e = K[v > 0 ? 6 : 8], m = [e[0][0], e.reduce((a, p) => a + p[1], 0) / n, 0], k = N.zahl; N.punkt(m, [-v, 0, 0], farbe('#0c0f13'), M); for (const p of e) N.punkt(p, [-v, 0, 0], farbe('#0c0f13'), M); for (let j = 0; j < n; j++) { const a = k + 1 + j, c = k + 1 + (j + 1) % n; v > 0 ? N.i.push(k, a, c) : N.i.push(k, c, a); } if (v > 0) { const q = N.zahl, xx = m[0] - .05; for (const p of e) N.punkt([xx, p[1], p[2]], [-1, 0, 0], [p[2] * 1.5, p[1] * 1.5, 0], STOFF.zaun); for (let j = 1; j < n - 1; j++) N.i.push(q, q + j + 1, q + j); }
-  }
-  /* Laufband mit Rahmen */
-  N.kasten([-4.3, -.02, -1.42], [4.2, .003, 1.42], farbe('#2a2e34'), M); for (const v of [-1, 1]) { const a = v * 1.36, b = v * 1.42; N.viereck([-4.3, .005, max(a, b)], [4.2, .005, max(a, b)], [4.2, .005, min(a, b)], [-4.3, .005, min(a, b)], farbe('#ffc33d'), M); } return N.fertig();
-}
-const band = () => { const N = new Netz(), l = 8.3; for (let i = 0; i < 9; i++) { const x = -4.2 + i * .92; N.viereck([x, .006, 1.3], [x + .92, .006, 1.3], [x + .92, .006, -1.3], [x, .006, -1.3], farbe('#17191d'), STOFF.gummi); N.viereck([x, .007, 1.3], [x + .05, .007, 1.3], [x + .05, .007, -1.3], [x, .007, -1.3], farbe('#2b2f36'), STOFF.gummi); } return N.fertig(); };
-function rotor() { const N = new Netz(), f = farbe('#59626d'); N.haut([[.55, .05], [.5, .28], [.3, .45], [.1, .55]].map(([x, r]) => Array.from({ length: 24 }, (_, j) => { const w = -j / 24 * 2 * PI; return [x, cos(w) * r, sin(w) * r]; })), farbe('#c0c6cc'), STOFF.matt); for (let k = 0; k < 9; k++) { const w = k / 9 * 2 * PI, B = [0, .3, .6, .85, 1].map(t => { const r = .4 + t * 1.02, a = 1.0 - t * .45, s = .26 - .05 * t; return [[-1, 0], [0, 1], [1, 0], [0, -1]].map(([u, d]) => { const x = u * s * cos(a) + d * .018, q = u * s * sin(a); return [x + .1, cos(w) * r - sin(w) * q, sin(w) * r + cos(w) * q]; }); }); N.haut(B, f, STOFF.matt, true, true); } return N.fertig(); }
-
 /* ---- Seite ---- */
-export class Windkanal {
-  /* o: Zugriff auf das Spiel, siehe spiel.js */
-  constructor(o) { this.o = o; const k = o.stand.kanal || {}; this.w = { ...VORGABE_KANAL, ...k }; this.winkel = [...(o.set.winkel || [0, 0])]; this.A = null; this.W = null; this.nr = 0; this.offen = false; this.dreh = 0; this.kam = { a: .62, h: .20, r: 1, ruhe: 0 }; this.zeiger = new Map(); this.netze = {}; }
-  get g() { return this.o.B; }
-  auf() {
-    this.offen = true; const B = this.g; if (this.zeichner !== B) { this.zeichner = B; this.netze = { halle: B.netz(halle()), band: B.netz(band()), rotor: B.netz(rotor()) }; this.letzte = {}; } B.halle?.(true); this.bauen(); this.messe(true); if (!this.hoert) { this.hoert = true; this.maus(); }
-  }
-  zu() { this.offen = false; this.g.halle?.(false); this.o.stand.kanal = this.w; this.o.sichern(); }
-  arbeiter() { if (this.arb) return this.arb; const a = this.arb = new Worker(new URL('./arbeiter.js', import.meta.url), { type: 'module' }); a.onmessage = e => this.antwort(e.data); a.onerror = e => { this.o.merke('Windkanal: ' + (e.message || 'Arbeiter startet nicht')); this.sage('Der Windkanal braucht einen neueren Browser'); }; return a; }
+export class Windkanal extends Buehne {
+  constructor(o) { super(o, '#mKanal'); this.w = { ...VORGABE_KANAL, ...(o.stand.kanal || {}) }; this.winkel = [...(o.set.winkel || [0, 0])]; this.A = null; this.W = null; this.nr = 0; }
+  auf() { this.betreten(); if (this.von !== this.o.design) { this.von = this.o.design; this.winkel = [...(this.o.set.winkel || [0, 0])]; this.A = null; } this.bauen(); this.messe(true); }
+  zu() { this.verlassen(); this.o.stand.kanal = this.w; this.o.sichern(); }
+  arbeiter() { if (this.arb) return this.arb; const a = this.arb = neuerArbeiter(); a.onmessage = e => this.antwort(e.data); a.onerror = e => { this.o.merke('Windkanal: ' + (e.message || 'Arbeiter startet nicht')); this.sage('Der Windkanal braucht einen neueren Browser'); }; return a; }
   sage(t) { const s = document.querySelector('#kStand'); if (s) s.textContent = t; }
-  messe(neu = true) { this.nr++; this.sage('rechnet …'); const w = this.w; this.arbeiter().postMessage({ art: neu ? 'messen' : 'rauch', nr: this.nr, winkel: this.winkel.map(v => v * GRAD), lage: { hv: w.hv / 1000, hh: w.hh / 1000, flachV: +(w.flach > 0), flachH: +(w.flach > 0) }, rauch: w.rauch }); }
+  form() { return mitWinkel(this.winkel[0] * GRAD, this.winkel[1] * GRAD, this.o.design); }
+  messe(neu = true) { this.nr++; this.sage('rechnet …'); const w = this.w; this.arbeiter().postMessage({ art: neu ? 'messen' : 'rauch', nr: this.nr, E: this.form(), lage: { hv: w.hv / 1000, hh: w.hh / 1000, flachV: +(w.flach > 0), flachH: +(w.flach > 0) }, rauch: w.rauch }); }
   antwort(a) {
-    if (a.nr !== this.nr) return; const B = this.g, tausch = (k, n) => { const alt = this.netze[k]; this.netze[k] = n && B.netz(n); if (alt) B.frei?.(alt); }; if (a.art === 'fehler') { this.o.merke('Windkanal: ' + a.t); this.sage('Fehler beim Rechnen'); return; }
-    if (a.art === 'werte') { this.W = { ...a.w, winkel: [...this.winkel], lage: [this.w.hv, this.w.hh, this.w.flach] }; this.anzeigen(); } if (a.art === 'druck') tausch('druck', a); if (a.art === 'rauch') { tausch('rauch', a.faeden.length ? rauchNetz(a.faeden, !B.gross) : null); this.sage(''); }
+    if (a.nr !== this.nr) return; const B = this.g; if (a.art === 'fehler') { this.o.merke('Windkanal: ' + a.t); this.sage('Fehler beim Rechnen'); return; }
+    if (a.art === 'werte') { this.W = { ...a.w, winkel: [...this.winkel], lage: [this.w.hv, this.w.hh, this.w.flach] }; this.anzeigen(); } if (a.art === 'druck') this.tausch('druck', a); if (a.art === 'rauch') { this.tausch('rauch', a.faeden.length ? rauchNetz(a.faeden, !B.gross) : null); this.sage(''); }
   }
 
   /* ---- Bedienung ---- */
@@ -66,25 +44,16 @@ export class Windkanal {
 
   /* ---- Ins Auto ---- alle 27 Rechnungen des Kennfelds, verteilt auf mehrere Arbeiter */
   async uebernehmen() {
-    if (this.baut) return; this.baut = true; const b = document.querySelector('[data-geh=kAuto]'), winkel = [...this.winkel], rad = winkel.map(v => v * GRAD), S = [], n = klemm((navigator.hardwareConcurrency || 4) - 1, 1, 6), alle = []; b.disabled = true; b.textContent = 'Wird gebaut: 0 %';
-    try { if (winkel.some(v => v)) { let dran = 0, fertig = 0; await new Promise((ja, nein) => { for (let i = 0; i < n; i++) { const a = new Worker(new URL('./arbeiter.js', import.meta.url), { type: 'module' }), los = () => { if (dran < STUETZEN) a.postMessage({ art: 'stuetze', nr: dran++, winkel: rad }); }; alle.push(a); a.onerror = e => nein(new Error(e.message || 'Arbeiter startet nicht')); a.onmessage = ({ data }) => { if (data.art === 'fehler') return nein(new Error(data.t)); S[data.nr] = data.w; b.textContent = `Wird gebaut: ${round(++fertig / STUETZEN * 100)} %`; if (fertig === STUETZEN) ja(); los(); }; los(); } }); }
-      this.o.einbauen(winkel, winkel.some(v => v) ? kennfeld(mitWinkel(...rad), ROHLING, S) : null); this.sage('Eingebaut'); } catch (f) { this.o.merke('Windkanal: ' + (f.stack || f)); this.sage('Das hat nicht geklappt'); } finally { alle.forEach(a => a.terminate()); this.baut = false; this.uebernehmbar(); }
+    if (this.baut) return; this.baut = true; const b = document.querySelector('[data-geh=kAuto]'), winkel = [...this.winkel]; b.disabled = true; b.textContent = 'Wird gebaut: 0 %';
+    try { const r = await rechneFeld(this.form(), p => { b.textContent = `Wird gebaut: ${p} %`; }); this.o.einbauen({ winkel, ...r }); this.sage('Eingebaut'); } catch (f) { this.o.merke('Windkanal: ' + (f.stack || f)); this.sage('Das hat nicht geklappt'); } finally { this.baut = false; this.uebernehmbar(); }
   }
 
   /* ---- Bild ---- */
-  maus() {
-    const Z = this.zeiger, k = this.kam; addEventListener('pointerdown', e => { if (!this.offen || e.target.id !== 'welt') return; Z.set(e.pointerId, [e.clientX, e.clientY]); k.ruhe = 1; }); addEventListener('pointermove', e => { const a = Z.get(e.pointerId); if (!a || !this.offen) return; const n = [e.clientX, e.clientY]; if (Z.size === 1) { k.a += (n[0] - a[0]) * .006; k.h = klemm(k.h + (n[1] - a[1]) * .004, .03, 1.35); } else { const b = [...Z].find(([i]) => i !== e.pointerId)[1]; k.r = klemm(k.r * hypot(a[0] - b[0], a[1] - b[1]) / max(10, hypot(n[0] - b[0], n[1] - b[1])), .4, 1.5); } Z.set(e.pointerId, n); });
-    for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => Z.delete(e.pointerId)); addEventListener('wheel', e => { if (this.offen && e.target.id === 'welt') { k.ruhe = 1; k.r = klemm(k.r * Math.exp(e.deltaY * .001), .4, 1.5); } }, { passive: true });
-  }
   malen(dt, t) {
-    if (this.zeichner !== this.g) this.auf(); const B = this.g, N = this.netze, w = this.w, o = this.o, k = this.kam, d = ROHLING, h = d.hs, st = standhoehe(d), hv = w.hv / 1000 - st.hv, hh = w.hh / 1000 - st.hh, L = d.lf + d.lr, nick = (hv - hh) / L, hoch = hh + nick * d.lr, c = cos(nick), s = sin(nick), R = [c, -s, 0, s, c, 0, 0, 0, 1], eins = [1, 0, 0, 0, 1, 0, 0, 0, 1], dinge = [], flecken = new Float32Array(16), an = (x, y, z) => [ORT[0] + x, ORT[1] + y, ORT[2] + z], v = w.tempo / 3.6;
-    /* Laufband, Räder und Lüfter in Zeitlupe, sonst sieht man nur Flimmern */
-    this.dreh = (this.dreh + dt * v * .04) % (.92 * 1000); dinge.push({ netz: N.halle, lage: lage(eins, ORT) }, { netz: N.band, lage: lage(eins, an(-(this.dreh % .92) + .2, 0, 0)) }); { const a = t * v * .035, q = cos(a), u = sin(a); dinge.push({ netz: N.rotor, lage: lage([1, 0, 0, 0, q, -u, 0, u, q], an(-14.2, 1.65, 0)) }); }
-    const M = [c, -s, 0, s, c, 0, 0, 0, 1], p = an(-s * h, hoch + c * h, 0); if (w.druck && N.druck) dinge.push({ netz: N.druck, lage: lage(eins, ORT), wirft: true }); else { const radw = -this.dreh / d.rad.RV; o.wagenDinge(dinge, { flach: [w.flach, w.flach], e: { lenk: 0 }, raeder: o.auto.raeder.map(r => { const rr = r.vorn ? d.rad.RV : d.rad.RH, y = rr - .012, X = r.x; return { winkel: 0, auf: true, q: 0, y0: (y - (hoch + s * X)) / c - h, x: X, z: r.z, seite: r.seite, vorn: r.vorn }; }) }, p, M, [0, 1, 2, 3].map(i => radw * (i < 2 ? 1 : d.rad.RV / d.rad.RH)), 0, flecken, mitWinkel(this.winkel[0] * GRAD, this.winkel[1] * GRAD)); }
-    if (N.rauch) dinge.push({ netz: N.rauch, lage: lage(eins, ORT) }); if (B.gross) { B.u.rauchZeit.value = (B.u.rauchZeit.value + dt * (.8 + v * .03)) % 1000; B.fahrt({ wisch: 0, hitze: 0, raeder: flecken, v: [0, 0, 0], tempo: 0 }); }
-    /* Kamera: umkreist das Auto, das Bild rückt in den freien Teil neben oder über den Reglern */
-    if (!k.ruhe) k.a = .62 + sin(t * .16) * .55; const cv = document.querySelector('#welt'), BR = cv.clientWidth || 1, HO = cv.clientHeight || 1, f = document.querySelector('#mKanal').getBoundingClientRect(), quer = f.width < BR * .8, qx = quer ? klemm(f.right / BR, 0, .7) : 0, qy = quer ? 0 : klemm(1 - f.top / HO, 0, .7), win = 34 * GRAD, ty = Math.tan(win / 2), tx = ty * BR / HO, r = max((1.3 + 2.0 * abs(sin(k.a))) / (tx * (1 - qx)), 1.35 / (ty * (1 - qy))) * k.r + .8 + 1.9 * abs(cos(k.a)), ch = cos(k.h), vorw = [-cos(k.a) * ch, -sin(k.h), -sin(k.a) * ch], re = [sin(k.a), 0, -cos(k.a)], ob = [-re[2] * vorw[1], re[2] * vorw[0] - re[0] * vorw[2], re[0] * vorw[1]], sx = -qx * tx * r, sy = -qy * ty * r, ziel = an((d.lf - d.lr + .48) / 2, .5, 0).map((q, i) => q + re[i] * sx + ob[i] * sy), auge = ziel.map((q, i) => q - vorw[i] * r); auge[1] = max(auge[1], ORT[1] + .12);
-    return { dinge, flecken, kamera: { auge, ziel, oben: [0, 1, 0], winkel: win, nah: .1 }, mitte: ORT };
+    if (this.zeichner !== this.g) this.auf(); const B = this.g, N = this.netze, w = this.w, o = this.o, k = this.kam, d = o.auto.d, dinge = [], flecken = new Float32Array(16), v = w.tempo / 3.6; this.raum(dinge, dt, t, v);
+    if (w.druck && N.druck) dinge.push({ netz: N.druck, lage: lage(EINS, ORT), wirft: true }); else { const S = this.stellung(w.hv / 1000, w.hh / 1000), rw = -this.dreh / d.rad.RV, rh = -this.dreh / d.rad.RH; o.wagenDinge(dinge, { d, flach: [w.flach, w.flach], e: { lenk: 0 }, raeder: S.raeder }, S.p, S.M, [rw, rw, rh, rh], 0, flecken, this.form()); }
+    if (N.rauch) dinge.push({ netz: N.rauch, lage: lage(EINS, ORT) }); if (B.gross) { B.u.rauchZeit.value = (B.u.rauchZeit.value + dt * (.8 + v * .03)) % 1000; B.fahrt({ wisch: 0, hitze: 0, raeder: flecken, v: [0, 0, 0], tempo: 0 }); }
+    if (!k.ruhe) k.a = .62 + sin(t * .16) * .55; return { dinge, flecken, kamera: this.kamera([(d.lf - d.lr + .48) / 2, .5, 0], [1.3 + 2.0 * abs(sin(k.a)), 1.35], .8 + 1.9 * abs(cos(k.a))), mitte: ORT };
   }
 }
 export const legende = () => { const n = 24, F = Array.from({ length: n + 1 }, (_, i) => { const c = CPMIN + (1 - CPMIN) * i / n, f = cpFarbe(c).map(v => round((v < .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055) * 255)); return `rgb(${f.join(' ')}) ${(i / n * 100).toFixed(1)}%`; }); return `<i style="background:linear-gradient(90deg,${F.join(',')})"></i><span><b>Sog</b><small>schnelle Luft</small></span><span><b>Stau</b><small>langsame Luft</small></span>`; };
