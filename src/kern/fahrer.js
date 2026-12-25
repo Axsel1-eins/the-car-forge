@@ -18,9 +18,11 @@ export class Fahrer {
   /* Alle hundertstel Sekunden aufrufen: Ändert sich die Haftung merklich, gilt ein neuer Tempo-Plan */
   fuehlen() { if (this.auto.raeder[0].boden.belag?.id > 0) return; this.haft += (this.spuer() - this.haft) * 0.004; if (Math.abs(this.haft - this.alt) > 0.003) { this.alt = this.haft; this.planen(); } }
   /* Wie schnell geht es an jeder Stelle? Erst die Kurven, dann rückwärts die Bremswege */
-  planen() {
-    const { d } = this.auto, L = this.linie, M = L.M, l = this.auto.luft.typ, c = 0.5 * d.luft.rho * l.ca / d.masse, w = 0.5 * d.luft.rho * l.cw / d.masse, mu = v => (d.reifenV.muy * 0.905 - 0.0030 * v) * this.mut * this.alt, v = this.v ||= new Float64Array(M); for (let j = 0; j < M; j++) { let u = 95; const k = Math.abs(L.k[j]); for (let r = 0; r < 12; r++) { const m = mu(u); u = k > m * c + 1e-4 ? Math.min(95, Math.sqrt(m * G / (k - m * c))) : 95; } v[j] = u; }
-    for (let r = 0; r < 2; r++) for (let j = M - 1; j >= 0; j--) { const z = v[(j + 1) % M], k = Math.abs(L.k[j]), alles = mu(z) * (G + c * z * z), quer = Math.min(1, z * z * k / alles), a = alles * 0.86 * Math.sqrt(Math.max(0.03, 1 - quer * quer)) + w * z * z; v[j] = Math.min(v[j], Math.sqrt(z * z + 2 * a * L.l[j])); }
+  planen() { this.v = this.plan(this.linie, this.v); }
+  /* Tempo-Plan für eine Linie: k Krümmung und l Abstand zum nächsten Punkt */
+  plan(L, v) {
+    const { d } = this.auto, M = L.M, m = d.masse + this.auto.antrieb.sprit, l = this.auto.luft.typ, c = 0.5 * d.luft.rho * l.ca / m, w = 0.5 * d.luft.rho * l.cw / m, mu = v => (d.reifenV.muy * 0.905 - 0.0030 * v) * this.mut * this.alt; v ||= new Float64Array(M); for (let j = 0; j < M; j++) { let u = 95; const k = Math.abs(L.k[j]); for (let r = 0; r < 12; r++) { const m = mu(u); u = k > m * c + 1e-4 ? Math.min(95, Math.sqrt(m * G / (k - m * c))) : 95; } v[j] = u; }
+    for (let r = 0; r < 2; r++) for (let j = M - 1; j >= 0; j--) { const z = v[(j + 1) % M], k = Math.abs(L.k[j]), alles = mu(z) * (G + c * z * z), quer = Math.min(1, z * z * k / alles), a = alles * 0.86 * Math.sqrt(Math.max(0.03, 1 - quer * quer)) + w * z * z; v[j] = Math.min(v[j], Math.sqrt(z * z + 2 * a * L.l[j])); } return v;
   }
   lenken() {
     this.fuehlen();

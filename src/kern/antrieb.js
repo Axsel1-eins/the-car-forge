@@ -22,8 +22,8 @@ export class Antrieb {
   schalte(auf, wl) {                                      // ein Gang rauf oder runter, wenn der Motor das aushält
     const d = this.d, z = this.gang + (auf ? 1 : -1); if (this.schalt > 0 || this.sperre > 0 || z > d.gaenge.length || z < -1) return false; if (!auf && z > 0 && wl * d.gaenge[z - 1] * RPM > d.begrenzer + 300) return false; if (z === -1 && wl > 2) return false; this.gang = z; this.schalt = auf ? d.schaltzeit : d.schaltzeit * 1.4; this.sperre = 0.09; this.neu = auf ? 1 : -1; return true;
   }
-  automatik(wl, gas, bremse) {
-    const d = this.d, g = d.gaenge; if (this.gang < 0) return; if (this.gang === 0) { if (gas > 0.02) this.schalte(true, wl); return; } const n = wl * g[this.gang - 1] * RPM; if (n > d.hoch && gas > 0.1 && !this.rutscht) this.schalte(true, wl); else if (this.gang > 1) { const m = wl * g[this.gang - 2] * RPM; if (m < (bremse > 0.05 ? d.hoch - 700 : gas > 0.6 ? 9300 : 8200)) this.schalte(false, wl); }
+  automatik(wl, gas, bremse, kurve = false) {
+    const d = this.d, g = d.gaenge; if (this.gang < 0) return; if (this.gang === 0) { if (gas > 0.02) this.schalte(true, wl); return; } const n = wl * g[this.gang - 1] * RPM; if (n > d.hoch && gas > 0.1 && !this.rutscht) this.schalte(true, wl); else if (this.gang > 1) { const m = wl * g[this.gang - 2] * RPM; if (m < (bremse > 0.05 ? d.hoch - (kurve ? 2600 : 700) : gas > 0.6 ? 9300 : 8200)) this.schalte(false, wl); }
   }
   /* wl: mittlere Drehzahl der Hinterräder, Jr: Trägheit an der Hinterachse, bremsA: gewünschtes Bremsmoment hinten (beide Räder).
      Liefert das Moment an der Hinterachse; hydraulisch bleibt übrig, was der Elektromotor nicht schafft. */
@@ -31,7 +31,7 @@ export class Antrieb {
     const d = this.d, n = this.n, i = this.stufe; if (this.schalt > 0) this.schalt -= dt; if (this.sperre > 0) this.sperre -= dt; this.gas = e.gas; const zu = this.schalt > 0;
     const soll = e.gas * klemm((n - 3500) / 6000, 0, 1); this.druck += (soll - this.druck) * (1 - exp(-dt / (soll > this.druck ? d.lader * misch(1.8, 0.8, klemm(n / 11000, 0, 1)) : 0.12)));      // Turbo ohne Elektrohilfe: braucht einen Moment
     const schub = this.schlepp(n), leer = n < d.leerlauf ? (d.leerlauf - n) * 0.25 + schub : 0, an = this.sprit > 0 && n < d.begrenzer && !(zu && this.neu > 0); const s = e.schnitt ?? 1; let Tv = an ? e.gas * s * this.voll(n) * misch(d.sauger, 1, this.druck) : 0;      // s: Die Schlupfregelung lässt Zündungen aus, der Turbo dreht dabei weiter
-    if (this.sprit > 0) this.sprit -= Math.max(Tv, 0) * this.we / d.wirkung / d.heizwert * dt; Tv = Math.max(Tv - schub * (1 - e.gas), -schub) + leer; if (zu && this.neu < 0 && i) Tv += klemm((wl * i - this.we) * 6, 0, 260);      // Zwischengas
+    if (this.sprit > 0) this.sprit -= Math.max(Tv, 0) * this.we / d.wirkung / d.heizwert * dt; Tv = Math.max(Tv - schub * (1 - e.gas) * (1 - (e.mitlauf || 0)), -schub) + leer; if (zu && this.neu < 0 && i) Tv += klemm((wl * i - this.we) * 6, 0, 260);      // Zwischengas
     /* Elektromotor */
     let Pe = 0; if (i > 0 && !zu && wl >= 0) {
       const S = d.speicher, voll = this.soc / S; if (bremsA > 1) { if (this.soc < S && this.geladen < d.rueck) Pe = -Math.min(d.eMax, bremsA * wl); }

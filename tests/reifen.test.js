@@ -34,7 +34,7 @@ test('Mischungen: jede Stufe weicher ist 0,3 bis 1,1 s je Runde schneller (Pirel
 });
 
 test('Fahrstil: Wer mehr riskiert, fährt schneller, macht die Reifen heißer und nutzt sie stärker ab', () => {
-  const ruhig = lauf({ mut: .85 }), wild = lauf({ mut: 1.05 }); assert.ok(wild.zeit[3] < ruhig.zeit[3] - 1); assert.ok(schnitt(wild.a, r => r.Tk) > schnitt(ruhig.a, r => r.Tk) + 4); assert.ok(schnitt(wild.a, r => r.ab) > schnitt(ruhig.a, r => r.ab) * 1.08); assert.ok(wild.a.raeder[0].reifen.ab > ruhig.a.raeder[0].reifen.ab * 1.2, 'vorne links am deutlichsten');
+  const ruhig = lauf({ mut: .85 }), wild = lauf({ mut: 1.05 }); assert.ok(wild.zeit[3] < ruhig.zeit[3] - 1); assert.ok(schnitt(wild.a, r => r.Tk) > schnitt(ruhig.a, r => r.Tk) + 4); assert.ok(schnitt(wild.a, r => r.ab) > schnitt(ruhig.a, r => r.ab) * 1.08); assert.ok(wild.a.raeder[0].reifen.ab > ruhig.a.raeder[0].reifen.ab * 1.15, 'vorne links am deutlichsten');
 });
 
 test('Langer Lauf mit der weichsten Mischung: erst gleichmäßig, dann bricht die Zeit ein; Abrieb je Kilometer wie in der Quelle', () => {

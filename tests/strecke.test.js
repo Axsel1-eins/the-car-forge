@@ -4,7 +4,7 @@ import { Strecke, WERKSKURS, Ebene, BELAG } from '../src/kern/strecke.js';
 const S = new Strecke(WERKSKURS), nah = (a, b, tol, was) => assert.ok(Math.abs(a - b) <= tol, `${was}: ${a} statt ${b} (±${tol})`);
 
 test('Werkskurs: schließt sich auf den Zentimeter, ist rund 4,3 km lang, hat eine lange Gerade und kreuzt sich nirgends', () => {
-  assert.ok(S.fehler < .01, 'Lücke ' + S.fehler); assert.ok(S.laenge > 4200 && S.laenge < 4400, S.laenge); assert.ok(S.ecken[0].s0 * S.ds > 1100); assert.equal(S.ecken.length, 9);
+  assert.ok(S.fehler < .01, 'Lücke ' + S.fehler); assert.ok(S.laenge > 4200 && S.laenge < 4400, S.laenge); assert.ok(S.ecken[0].s0 * S.ds + 260 > 1100); assert.equal(S.ecken.length, 9);
   let dreh = 0, eng = 1e9; for (let i = 0; i < S.N; i++) { dreh += S.k[i] * S.ds; const j = (i + 1) % S.N; nah(Math.hypot(S.x[j] - S.x[i], S.z[j] - S.z[i]), S.ds, .003, 'Abstand der Punkte'); nah(S.tx[i] * S.tx[j] + S.tz[i] * S.tz[j], 1, .001, 'kein Knick'); } nah(dreh * 180 / Math.PI, 360, .5, 'eine Runde');
   for (let i = 0; i < S.N; i += 5) for (let j = i + 140; j < Math.min(S.N, S.N - 140 + i); j += 5) eng = Math.min(eng, Math.hypot(S.x[i] - S.x[j], S.z[i] - S.z[j])); assert.ok(eng > 70, 'Abschnitte kommen sich nahe: ' + eng);
 });

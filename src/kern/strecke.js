@@ -16,7 +16,7 @@ const rau = (s, n) => { const k = Math.floor(n * 0.7 + 50), f = n * 0.7 + 50 - k
 /* Ebene Fläche ohne Ende, für Prüfungen */
 export class Ebene {
   constructor(o = {}) { this.belag = o.belag || BELAG.asphalt; this.neigung = o.neigung || 0; this.quer = o.quer || 0; this.laenge = Infinity; }
-  boden(x, z, o) { const a = tan(this.neigung), b = tan(this.quer), l = 1 / Math.sqrt(1 + a * a + b * b); o.h = a * x + b * z; o.nx = -a * l; o.ny = l; o.nz = -b * l; o.belag = this.belag; o.s = x; o.n = z; o.mauer = Infinity; return o; }
+  boden(x, z, o) { const a = tan(this.neigung), b = tan(this.quer), l = 1 / Math.sqrt(1 + a * a + b * b); o.h = a * x + b * z; o.nx = -a * l; o.ny = l; o.nz = -b * l; o.belag = this.belag; o.s = x; o.n = z; o.mauer = Infinity; o.wand = 0; return o; }
 }
 
 export class Strecke {
@@ -29,7 +29,7 @@ export class Strecke {
       const u = i * ds / roh.h, j = Math.floor(u), f = u - j, a = i / N, m = q => q[j] + (q[j + 1] - q[j]) * f; this.x[i] = m(roh.x) - fx * a; this.z[i] = m(roh.z) - fz * a; const w = m(roh.w); this.tx[i] = cos(w); this.tz[i] = sin(w); this.k[i] = m(roh.k); this.quer[i] = m(roh.q); const b = m(roh.b) / 2; this.links[i] = this.rechts[i] = b;
     }
     for (let r = 0; r < 3; r++) { const g = this.quer.slice(), w = Math.round(9 / ds); for (let i = 0; i < N; i++) { let q = 0; for (let j = -w; j <= w; j++) q += g[(i + j + N) % N]; this.quer[i] = q / (2 * w + 1); } }      // Querneigung ohne Knick: Ein plötzlicher Beginn hebelte das Auto bei Tempo aus
-    this.hoehen(plan.hoehe || [[0, 0]]); this.rand(); this.grenzen(); this.ecken = roh.ecken.map(e => ({ ...e, s0: e.s0 / ds, s1: e.s1 / ds }));
+    this.hoehen(plan.hoehe || [[0, 0]]); this.rand(); this.grenzen(); this.boxengasse(plan.box); this.ecken = roh.ecken.map(e => ({ ...e, s0: e.s0 / ds, s1: e.s1 / ds }));
   }
   /* Weg, Richtung und Krümmung aller Teile */
   zeichnen(teile, h) {
@@ -67,6 +67,18 @@ export class Strecke {
     for (let i = 0; i < N; i++) { const m = weit(i, 70, 30), s = klemm(Math.abs(m) * 90, 0, 1), a = m > 0 ? 'L' : 'R', b = m > 0 ? 'R' : 'L'; this['wand' + a][i] = this.links[i] + 5 + 19 * s; this['wand' + b][i] = this.rechts[i] + 5 + 4 * s; this['kies' + a][i] = s > 0.25 ? this.links[i] + 4.5 : 99; this['kies' + b][i] = 99; }
     for (const f of [this.wandL, this.wandR]) for (let r = 0; r < 3; r++) { const g = f.slice(); for (let q = 0; q < N; q++) { let s = 0; for (let w = -12; w <= 12; w += 2) s += g[(q + w + N) % N]; f[q] = s / 13; } }
   }
+  /* Boxengasse rechts neben der Startgeraden: gasse ist der Abstand ihrer Außenkante von der Mitte, 0 heißt keine Gasse, trenn 1 heißt Boxenmauer dazwischen.
+     Stellen in Metern ab der Startlinie, vor ihr negativ */
+  boxengasse(b) {
+    this.gasse = new Float64Array(this.N); this.trenn = new Uint8Array(this.N); if (!b) return; const { N, ds } = this; this.box = b;
+    for (let i = 0; i < N; i++) { let s = i * ds; if (s > this.laenge / 2) s -= this.laenge; const nah = klemm(Math.min((s - b.ein[0]) / 45, (b.aus[1] - s) / 45), 0, 1); if (nah > 0) this.wandR[i] += (b.mauer - this.wandR[i]) * nah; if (s < b.ein[0] || s > b.aus[1]) continue; const f = weich(Math.min((s - b.ein[0]) / (b.ein[1] - b.ein[0]), (b.aus[1] - s) / (b.aus[1] - b.aus[0]))); this.gasse[i] = this.wandR[i] + (b.aussen - this.wandR[i]) * f; this.trenn[i] = s >= b.ein[1] && s <= b.aus[0] ? 1 : 0; }
+  }
+  /* Fahrlinie durch die Gasse: seitlicher Ort an der Stelle s (vor der Startlinie negativ). halt: Stelle des eigenen Halteplatzes oder null zum Durchfahren */
+  boxenlinie(s, halt = null) { const b = this.box, f = Math.min(1, Math.max(0, Math.min((s - b.ein[0] - 6) / (b.ein[1] - b.ein[0] + 6), (b.aus[1] - s) / (b.aus[1] - b.aus[0] + 14)))), n = (this.rechts[0] - 2) + (b.spur - this.rechts[0] + 2) * weich(f); if (halt === null) return n; const d = s - halt; return n + (b.platz - b.spur) * (d < 0 ? weich((d + 27) / 21) : weich((20 - d) / 17)); }
+  /* Stelle relativ zur Startlinie: -halbe bis +halbe Runde */
+  rel(s) { return s > this.laenge / 2 ? s - this.laenge : s; }
+  /* Startplatz Nr. k (0 ist ganz vorne) */
+  startplatz(k) { return { s: this.laenge - 14 - k * 8, n: k % 2 ? 2.4 : -2.4 }; }
   /* Nächster Punkt der Mittellinie: ab der letzten Stelle gesucht, ohne sie überall */
   suche(x, z, i, neu = true) {
     const { N, x: X, z: Z } = this, weg = j => { const a = X[j] - x, b = Z[j] - z; return a * a + b * b; }; if (!(i >= 0)) { let d = Infinity; i = 0; for (let j = 0; j < N; j += 4) { const w = weg(j); if (w < d) { d = w; i = j; } } }
@@ -77,11 +89,13 @@ export class Strecke {
     const i = o.i = this.suche(x, z, o.i), N = this.N, dx = x - this.x[i], dz = z - this.z[i], tx = this.tx[i], tz = this.tz[i], a = dx * tx + dz * tz, q = dz * tx - dx * tz, k = this.k[i], ds = klemm(a / Math.max(0.2, 1 - k * q), -this.ds, this.ds), n = q - k * ds * ds * 0.5 * (1 - k * q), f = ds / this.ds, j = f >= 0 ? (i + 1) % N : (i + N - 1) % N, g = f >= 0 ? f : -f, m = A => A[i] + (A[j] - A[i]) * g;
     const y0 = this.y[i], s0 = this.dy[i], s1 = this.dy[j], st = s0 + (s1 - s0) * g, qu = m(this.quer), tq = tan(qu), w = k * f * this.ds, wx = tx - tz * w, wz = tz + tx * w; let h = y0 + ds * (s0 + (s1 - s0) * g * 0.5) - n * tq, belag = BELAG.asphalt, hang = -tq;      // Höhe längs mit passender Steigung, quer mit der Neigung
     const rechts = n > 0, breit = m(rechts ? this.rechts : this.links), ueber = Math.abs(n) - breit; o.s = (i * this.ds + ds + this.laenge) % this.laenge; o.n = n; h += rau(o.s, n);
-    if (ueber > 0) {
+    const gasse = rechts ? this.gasse[i] : 0; o.gasse = false; o.wand = rechts ? -1 : 1; o.mauer = m(rechts ? this.wandR : this.wandL) - Math.abs(n);
+    if (gasse && ueber > 0 && (!this.trenn[i] || n > this.box.mauer + 0.2)) { o.gasse = n > this.box.mauer; o.mauer = gasse - n; if (this.trenn[i] && n - this.box.mauer - 0.4 < o.mauer) { o.mauer = n - this.box.mauer - 0.4; o.wand = 1; } }      // Boxengasse: glatter Asphalt, innen die Boxenmauer, außen die Garagen
+    else if (ueber > 0) {
       const stein = m(rechts ? this.steinR : this.steinL); if (stein > 0.02 && ueber < RAND) { belag = BELAG.randstein; const auf = weich(ueber / 0.25), p = o.s * 1.1, kante = p - Math.floor(p); h += stein * auf * (0.022 + 0.026 * ueber / RAND + 0.010 * (kante < 0.7 ? kante / 0.7 : (1 - kante) / 0.3)); }
       else { const kies = m(rechts ? this.kiesR : this.kiesL); belag = Math.abs(n) > kies ? BELAG.kies : BELAG.wiese; h += belag === BELAG.wiese ? 0.012 * welle(o.s / 2.6, 5) - 0.012 : 0.02 * welle(o.s / 1.5, 9) - 0.03; }
     }
-    o.h = h; o.belag = belag; o.mauer = m(rechts ? this.wandR : this.wandL) - Math.abs(n); o.tx = wx; o.tz = wz; const gx = st * wx - hang * wz, gz = st * wz + hang * wx, l = 1 / Math.sqrt(1 + gx * gx + gz * gz); o.nx = -gx * l; o.ny = l; o.nz = -gz * l; return o;
+    o.h = h; o.belag = belag; o.tx = wx; o.tz = wz; const gx = st * wx - hang * wz, gz = st * wz + hang * wx, l = 1 / Math.sqrt(1 + gx * gx + gz * gz); o.nx = -gx * l; o.ny = l; o.nz = -gz * l; return o;
   }
   /* Zonen, in denen sich die Flügel flach stellen dürfen: jede Gerade, die lang genug ist. Ergebnis: Reihen [Anfang, Ende] in Metern, das Ende darf hinter der Startlinie liegen */
   get zonen() {
@@ -95,9 +109,11 @@ export class Strecke {
 /* Teststrecke „Werkskurs“: lange Gerade für Höchsttempo und Bremsen, Haarnadel, Schikane, schnelle Kurve, Steilkurve, Kuppe */
 export const WERKSKURS = {
   name: 'Werkskurs', breite: 13, rauheit: 1.8,      // rauer Asphalt einer Teststrecke: Reifen nutzen sich schneller ab (Annahme)
+  /* Startlinie 260 m hinter der letzten Kurve: davor stehen 22 Autos. Boxengasse rechts: ein und aus sind Anfang und Ende von Einfahrt und Ausfahrt, tempo die Linien, zwischen denen 80 km/h gelten */
+  box: { ein: [-254, -192], aus: [206, 300], tempo: [-184, 134], mauer: 11.5, spur: 14.3, platz: 18.7, aussen: 21.6, erste: -146, abstand: 24, teams: 11 },
   teile: [
     { l: '?' }, { r: 26, grad: 112, name: 'Amboss' }, { l: 182 }, { r: 80, grad: -32, name: 'Zange' }, { l: 237 }, { r: 105, grad: 80, name: 'Esse' }, { l: '?' },
-    { r: 42, grad: -54, name: 'Hammer eins' }, { l: 14 }, { r: 42, grad: 68, name: 'Hammer zwei' }, { l: 345 }, { r: 230, grad: 47, name: 'Funkenflug' }, { l: 178 }, { r: 62, grad: 69, quer: 9, name: 'Schale' }, { l: 391 }, { r: 120, grad: -30, name: 'Feile' }, { l: 137 }, { r: 78, grad: 100, quer: 3, name: 'Abstich' }
+    { r: 42, grad: -54, name: 'Hammer eins' }, { l: 14 }, { r: 42, grad: 68, name: 'Hammer zwei' }, { l: 345 }, { r: 230, grad: 47, name: 'Funkenflug' }, { l: 178 }, { r: 62, grad: 69, quer: 9, name: 'Schale' }, { l: 391 }, { r: 120, grad: -30, name: 'Feile' }, { l: 137 }, { r: 78, grad: 100, quer: 3, name: 'Abstich' }, { l: 260 }
   ],
-  hoehe: [[0, 0], [0.14, 0], [0.27, 3], [0.36, 11], [0.45, 18], [0.55, 13], [0.65, 6], [0.76, 8], [0.87, 2], [0.95, 0]]
+  hoehe: [[0, 0], [0.14, 0], [0.27, 3], [0.36, 11], [0.45, 18], [0.55, 13], [0.65, 6], [0.76, 8], [0.87, 2], [0.95, 0]].map(([s, h]) => [(s + 260 / 4273.5) % 1, h]).sort((a, b) => a[0] - b[0])
 };
