@@ -11,6 +11,9 @@ Ein Formel-Rennspiel im Browser mit echter Fahrphysik. Du baust deine Fahrzeugte
 - Aerodynamik aus der Form des Autos: Flügel mit dem Wirbelgitterverfahren, Unterboden als Kanal, Klappen, die auf Geraden flach werden, und Windschatten
 - Werkstatt: Flügel, Unterboden und Aufhängung selbst formen, Material wählen, auf dem Prüfstand bis zum Bruch belasten, einbauen, speichern und als Link teilen
 - Aufhängung mit echten Querlenkern: Aus den Anlenkpunkten folgen Sturz, Spur, Rollzentrum und die Kräfte in jeder Strebe. Zu schwache Teile brechen beim Fahren
+- Reglement mit Abnahme: Maße, Gewicht, Belastungstest und Budget. Wer dagegen verstößt, erfährt genau, was zu ändern ist. Freies Bauen geht auch
+- Setup: Flügel, Federn, Stabilisatoren, Bremsbalance, Differential, Reifendruck, Sturz und Sprit. Jede Änderung wird sofort auf einer Testfläche nachgefahren
+- Renningenieur: schreibt beim Fahren mit, erklärt Probleme und schlägt nachgerechnete Änderungen vor, ganz ohne Dienst von außen
 - Windkanal: Flügel einstellen, Rauch und Druck ansehen, zwei Versionen vergleichen, ins Auto übernehmen
 - Tastatur, Controller mit Vibration, Lenkrad mit Pedalen, Touch und Neigen
 - Reifen mit Temperatur, Druck und Verschleiß, fünf Mischungen, dazu Gummi, der sich auf der Ideallinie sammelt
@@ -18,7 +21,7 @@ Ein Formel-Rennspiel im Browser mit echter Fahrphysik. Du baust deine Fahrzeugte
 - Als App installierbar und nach dem ersten Laden ohne Internet spielbar
 - Messwerte beim Fahren, fünf Kameras, Motorsound, Rundenzeiten mit Reifenzustand
 - Große Grafik mit WebGPU (sonst WebGL2): glänzender Lack, Schatten, Tribünen mit Zuschauern, Tag, Abend, Nacht und Regen
-- Vier Grafikstufen, das Spiel sucht die passende selbst; im Menü gibt es einen Grafik-Test mit Messwerten
+- Vier Grafikstufen, das Spiel sucht die passende selbst; in den Einstellungen gibt es einen Grafik-Test mit Messwerten
 - „Fehler melden“ stellt alle nötigen Angaben als Text zum Kopieren zusammen
 
 Was noch kommt, steht im [Plan](PLAN.md). Es ist kein offizielles Produkt der Formel 1 oder der FIA, alle Namen und Strecken sind erfunden.

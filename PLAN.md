@@ -1,6 +1,6 @@
 # Plan für „The Car Forge“
 
-Stand: 25.12.2026. Die Meilensteine 1 bis 4 sind gebaut, beim zweiten fehlt noch der Messwert vom Handy.
+Stand: 25.12.2026. Die Meilensteine 1 bis 6 sind gebaut, beim zweiten fehlt noch der Messwert vom Handy.
 
 ## 1. Was taugt vom vorhandenen Code?
 

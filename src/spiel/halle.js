@@ -38,7 +38,7 @@ export class Buehne {
   raum(dinge, dt, t, v) { this.dreh = (this.dreh + dt * v * .04) % (.92 * 1000); const a = t * v * .035, q = cos(a), u = sin(a); dinge.push({ netz: raum.halle, lage: lage(EINS, ORT) }, { netz: raum.band, lage: lage(EINS, an(-(this.dreh % .92) + .2, 0, 0)) }, { netz: raum.rotor, lage: lage([1, 0, 0, 0, q, -u, 0, u, q], an(-14.2, 1.65, 0)) }); }
   /* Lage des Autos bei Bodenabstand hv und hh (m): [Ort des Schwerpunkts, Drehmatrix, Räder zum Zeichnen] */
   stellung(hv, hh, hoeher = 0) {
-    const d = this.o.auto.d, st = standhoehe(ROHLING), L = d.lf + d.lr, nick = (hv - st.hv - hh + st.hh) / L, hoch = hh - st.hh + nick * d.lr + hoeher, c = cos(nick), s = sin(nick); return { p: an(-s * d.hs, hoch + c * d.hs, 0), M: [c, -s, 0, s, c, 0, 0, 0, 1], raeder: this.o.auto.raeder.map(r => ({ winkel: 0, sturz: r.T ? r.T.lies(0)[0] : 0, auf: true, q: 0, y0: (r.R - .012 + hoeher - (hoch + s * r.x)) / c - d.hs, x: r.x, z: r.z, seite: r.seite, vorn: r.vorn, R: r.R })) };
+    const d = this.o.auto.d, h = d.hs0 ?? d.hs, st = standhoehe(ROHLING), L = d.lf + d.lr, nick = (hv - st.hv - hh + st.hh) / L, hoch = hh - st.hh + nick * d.lr + hoeher, c = cos(nick), s = sin(nick); return { p: an(-s * h, hoch + c * h, 0), M: [c, -s, 0, s, c, 0, 0, 0, 1], raeder: this.o.auto.raeder.map(r => ({ winkel: 0, sturz: r.T ? r.T.lies(0)[0] : 0, auf: true, q: 0, y0: (r.R - .012 + hoeher - (hoch + s * r.x)) / c - h, x: r.x, z: r.z, seite: r.seite, vorn: r.vorn, R: r.R })) };
   }
   /* Kamera umkreist den Punkt ziel (Maße am Auto), weit: nötige halbe Breite und Höhe des Bildes [m]. Das Bild rückt in den freien Teil neben oder über den Reglern */
   kamera([zx, zy, zz], [br, ho], vor = 0) {
