@@ -24,10 +24,10 @@ export const ENTWURF = {
   vorn: {
     blaetter: [
       [[0, 1.235, .126, .26, .009, .1, .025], [.13, 1.205, .128, .265, .013, .1, .030], [.4, 1.12, .142, .27, .020, .1, .038], [.6, 1.045, .164, .25, .018, .1, .034], [.675, 1.015, .174, .24, .015, .09, .030]],
-      [[.135, .951, .154, .16, .031, .09, .037], [.26, .912, .162, .178, .042, .09, .046], [.4, .862, .177, .19, .047, .09, .046], [.6, .802, .198, .178, .041, .09, .046], [.675, .787, .204, .17, .035, .08, .037]],
-      [[.135, .803, .197, .112, .029, .08, .026], [.26, .746, .217, .136, .042, .08, .035], [.4, .684, .239, .15, .050, .08, .044], [.6, .636, .253, .135, .040, .08, .035], [.675, .628, .252, .13, .032, .07, .035]]
+      [[.135, .950, .152, .156, .045, .09, .037], [.26, .911, .160, .173, .058, .09, .046], [.4, .861, .175, .185, .064, .09, .046], [.6, .801, .196, .174, .057, .09, .046], [.675, .786, .202, .166, .050, .08, .037]],
+      [[.135, .807, .208, .109, .039, .08, .026], [.26, .751, .230, .132, .054, .08, .035], [.4, .690, .253, .145, .063, .08, .044], [.6, .641, .266, .131, .052, .08, .035], [.675, .632, .264, .127, .044, .07, .035]]
     ],
-    klappe: { teile: [1, 2], a: [.925, .160, .135], b: [.760, .211, .675], flach: .24 }, winkel: 0,
+    klappe: { teile: [1, 2], a: [.925, .160, .135], b: [.760, .211, .675], flach: .34 }, winkel: 0,
     platte: [[1.035, .475, .118, .678], null, [.930, .540, .375, .678]]
   },
   heck: {
@@ -36,12 +36,14 @@ export const ENTWURF = {
       [[0, -.450, .873, .112, .042, .09, .05], [.30, -.450, .875, .112, .041, .09, .05], [.555, -.445, .902, .108, .026, .08, .04]],
       [[0, -.556, .914, .076, .033, .09, .04], [.30, -.556, .915, .076, .032, .09, .04], [.555, -.550, .927, .076, .020, .08, .03]]
     ],
-    klappe: { teile: [1, 2], a: [-.590, .930, 0], b: [-.590, .930, .555], flach: .36 }, winkel: 0,
+    klappe: { teile: [1, 2], a: [-.590, .930, 0], b: [-.590, .930, .555], flach: .42 }, winkel: 0,
     platte: [[-.430, -.640, .335, .362], [-.330, -.690, .480, .372], [-.200, -.750, .720, .557], null]
   },
   /* Unterboden: Mitte tief, außen um stufe höher, hinten der Diffusor. x vorne ab der Vorderachse, hinten ab der Hinterachse; hoehe: Anstieg des Diffusors; kante: Abstand der Seitenkante zur äußeren Fläche */
   boden: { start: -.42, voll: -1.10, ende: -.300, diffusor: .525, mitte: .30, breit: .715, stufe: .050, hoehe: .115, diffBreit: .345, kante: .012, planke: .010 }
 };
+/* Entwurf mit anders eingestellten Klappen, Winkel in rad: mehr heißt steiler */
+export const mitWinkel = (vorn, heck, E = ENTWURF) => ({ ...E, vorn: { ...E.vorn, winkel: vorn }, heck: { ...E.heck, winkel: heck } });
 /* Höhe der Bezugsebene über der Straße an jeder Stelle, bei stehendem Auto; hv und hh: Luft unter der Planke an Vorder- und Hinterachse */
 export const standhoehe = d => { const L = d.lf + d.lr, a = d.lf - .35, b = -d.lr + .35, m = (d.boden.vorn - d.boden.hinten) / (a - b); return { hv: d.boden.vorn + m * .35, hh: d.boden.hinten - m * .35, L }; };
 
@@ -61,5 +63,5 @@ export function huelle(H, B, { n = 22, m = 10 } = {}) {
     for (let j = 0; j <= m; j++) { const w = so ? -PI / 2 + PI * j / m : PI / 2 * j / m, dy = sin(w), dz = j === m || so && j === 0 ? 0 : cos(w), in_ = r => { const y = my + dy * r, z = dz * r; return so ? y > so && drin(y, z) : drin(Math.max(y, .10), z); }; let r = 0; for (let k = 90; k > 0; k--) if (in_(k * .012)) { r = k * .012; break; } let lo = r, hi = r + .012; for (let k = 0; k < 9; k++) { const q = (lo + hi) / 2; if (in_(q)) lo = q; else hi = q; } ring.push([x, my + dy * lo, dz * lo]); } R.push(ring);
   } R.push(Array.from({ length: m + 1 }, () => [b - .10, .33, 0])); return R;
 }
-/* Rad als Trommel, unten von der Straße abgeschnitten. n Felder rundum, dazu innen und außen je ein Ring */
-export function trommel(x, z, R, b, { n = 12 } = {}) { const tief = .012, w0 = asin(klemm((R - tief) / R, -1, 1)), P = []; for (const [r, q] of [[.05, 0], [1, 0], [1, .5], [1, 1], [.05, 1]]) { const zz = z - b / 2 + b * q; P.push(Array.from({ length: n + 1 }, (_, j) => { const w = -w0 + (PI + 2 * w0) * (1 - j / n); return [x + cos(w) * R * r, R - tief + sin(w) * R * r, zz]; })); } return P; }
+/* Rad als Trommel, unten von der Straße abgeschnitten, Flächen zeigen nach außen. n Felder rundum, dazu innen und außen je ein Ring */
+export function trommel(x, z, R, b, { n = 12 } = {}) { const tief = .012, w0 = asin(klemm((R - tief) / R, -1, 1)), P = []; for (const [r, q] of [[.05, 0], [1, 0], [1, .5], [1, 1], [.05, 1]]) { const zz = z - b / 2 + b * q; P.push(Array.from({ length: n + 1 }, (_, j) => { const w = -w0 + (PI + 2 * w0) * j / n; return [x + cos(w) * R * r, R - tief + sin(w) * R * r, zz]; })); } return P; }

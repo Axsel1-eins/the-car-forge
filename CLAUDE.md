@@ -3,6 +3,8 @@
 Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte auf Deutsch, einfach formuliert.
 
 ## Stand
+- 25.12.2026: **Meilenstein 4 gebaut (0.4.0):** Aerodynamik aus der Form, Klappen mit Freigabezonen, Windschatten mit Vorausfahrer, Windkanal mit Vergleich und Einbau ins Auto. 65 Tests.
+- Auftrag des Besitzers (25.12.2026): „bitte frag nicht mehr mach das ganze Rennspiel fertig“. Also Meilenstein 5 bis 12 nacheinander bauen, testen, hochladen.
 - 25.12.2026: **Meilenstein 3 gebaut (0.3.0):** Reifen mit Temperatur in Schichten, Druck, Verschleiß, fünf Mischungen, Gummi auf der Linie, Seite „Reifen“, Rundenliste. 53 Tests.
 - 25.12.2026: **Meilenstein 2 gebaut (0.2.0):** große Grafik mit three.js, neues Auto, volle Umgebung, Tag, Abend, Nacht, nass und Regen (nur Aussehen), vier Stufen mit automatischer Wahl, Grafik-Test. 43 Tests. **Offen: Messwert vom Handy des Besitzers.**
 - 24.12.2026: **Meilenstein 1 fertig:** ein Auto auf dem Werkskurs, alle Eingabearten, Messwerte, einfacher Motorsound, Autopilot, Menüs, „Fehler melden“. 37 Tests, darunter 90 Unfälle und ein nachgebauter Tastaturfahrer.
@@ -10,6 +12,8 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 
 ## Aufbau
 - `src/kern/`: Rechenkern ohne Browser. SI-Einheiten, Achsen am Auto x vorwärts, y oben, z rechts, fester Takt 1/500 s, nur eigene Rechenfunktionen aus `mathe.js` (Tests prüfen das). `daten.js` hält Autos, Mischungen und Wärmewerte, Annahmen sind dort markiert. `gummi.js` ist der Zustand der Straße, er gehört zur Fahrt und steckt nicht in `auto.sichern()` (beim Rückspulen später mitdenken).
+- Aerodynamik im Kern: `form.js` (die Form als Zahlen, gilt für 3D-Modell und Rechnung), `wirbel.js` (Wirbelgitter und Quellkörper), `luft.js` (Grenzschicht, Unterboden, ganzes Auto, Kennfeld), `rohling-luft.js` (fertiges Kennfeld, neu mit `npm run luft`), `sog.js` (Spur und Windschatten).
+- Windkanal: `windkanal.js` (Seite und Halle), `kanal-rechner.js` (Messwerte, Druckfarben, Rauchfäden), `arbeiter.js` (läuft im Hintergrund). Einstellung liegt in `set.winkel`, das Kennfeld dazu in `stand.luft`.
 - `src/spiel/`: `spiel.js` Ablauf und Menüs, `grafik.js` große Grafik (three.js), `bild.js` einfacher WebGL2-Zeichner als Ersatz mit denselben Anschlüssen, `wagen.js` Auto und Lackierung, `umwelt.js` Bauten, Bäume, Zuschauer, `texturen.js` Oberflächen, `modelle.js` Strecke, Land und altes Auto, `eingabe.js`, `klang.js`, `messen.js`, `reifenbox.js` (Anzeige, Auswahl, Rundenliste).
 - `lib/three/`: unveränderter Teil von three.js 0.188.0. Namen wie `three/webgpu` löst die Bausteinliste (importmap) in `index.html` auf.
 - Kein Bauschritt: ES-Module direkt aus `index.html`. Tests: `npm test`.
@@ -35,6 +39,9 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Reifen: Modell nach West und Limebeer (Quelle in `PLAN.md`). Körnen zählt nur, wenn der Reifen arbeitet, sonst nutzt er sich im Stand ab. Ohne Wärmedaten (`waermeV` fehlt, Vergleichswagen) oder mit `reifen.m = null` haftet er immer gleich.
 - Der Autopilot fährt unter dem Grenzbereich, seine Reifen bleiben kühler als im echten Rennen (70 bis 90 statt 100 Grad außen). Wer schärfer fährt, kommt ins Fenster.
 - Ändert sich das Fahrverhalten, in `spiel.js` `PHYSIK` erhöhen: Alte Bestzeiten werden dann gelöscht, und das Startmenü sagt es.
+- Aerodynamik: Beim Fahren zählt nur das Kennfeld (Bodenabstand vorne und hinten, drei Flügelstellungen), eine volle Rechnung dauert 0,4 s. Fünf Kräfte greifen an ihren echten Orten an. Abriss am Flügel ist an den Messungen des Tyrrell 026 angepasst.
+- Zwei Fehler, die lange unbemerkt blieben: Radflächen zeigten nach innen, und Nachbarfelder in derselben Ebene galten als das Feld selbst. Der Test „alle Flächen zeigen nach außen“ hält beides fest. Ganze Summen können stimmen, obwohl Teile falsch sind: Immer auch die Strömung ansehen (Rauch, Druck).
+- Mehrere Autos: `wagenDinge()` legt ein Auto zum Zeichnen an, `B.lack(nr, anstrich)` gibt ihm eigene Farben, `team` wählt sie aus.
 - Kupplung: Drehen die Räder gegen den Gang, bremst sie. Vorher drehten sie bei Vollgas rückwärts bis ins Absurde und schleuderten das Auto aus dem Kies.
 - Lenkhilfe: hält das Rad rund um die echte Bewegungsrichtung der Vorderachse, höchstens beim besten Schräglauf.
 
@@ -52,6 +59,7 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Parc fermé: am FIA-Text (Abschnitt B) prüfen, bevor das Rennwochenende gebaut wird.
 
 ## Bekannte Grenzen
+- Aerodynamik: Luftwiderstand von Rädern, Rumpf, Kühlung und Lenkern sind Annahmen, die Seitenkraft auch. Hinter Rädern und Auto fehlt im Rauch die verwirbelte Luft. Der Vorausfahrer hat noch keinen Zusammenstoß, man fährt durch ihn hindurch.
 - Schäden und Wetter fehlen noch. Die Verteilung von Staub, Gummi und Krümeln, der Verschleiß je Mischung und die Wirkung des Drucks sind Annahmen. Bremsplatten und Bremswärme im Reifen fehlen. Nässe und Regen ändern nur das Bild. Bremsglut ist geschätzt, nicht gerechnet. Nasse Straße spiegelt Himmel und Licht, aber noch keine Autos und Mauern. Reifenform und Dämpfer sind Annahmen.
 - Auf echten Handys, Controllern und Lenkrädern noch nicht geprüft, nur mit nachgebauten Eingaben.
 - Offline und Installieren sind in Edge am PC geprüft, auf Handys noch nicht.
@@ -59,4 +67,4 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 
 ## Nächste Schritte
 1. Messwert vom Handy abwarten (Startmenü → Grafik-Test → Ergebnis kopieren), Stufen danach nachstellen.
-2. Meilenstein 4: Aerodynamik (Rechenkern, Windkanal, Windschatten, aktive Flügel), danach Teile-Editor.
+2. Meilenstein 5: Teile-Editor mit echten Querlenkern, danach 6 bis 12 nach `PLAN.md`.

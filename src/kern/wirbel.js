@@ -14,7 +14,10 @@ function stueck(E, e, endlos, k, px, py, pz) {
   const f = V4 / (q + k * L) * ((lx * ax + ly * ay + lz * az) / a - (lx * bx + ly * by + lz * bz) / b); vx += cx * f; vy += cy * f; vz += cz * f;
 }
 /* Ebene Vierecksfläche mit gleichmäßiger Quelle der Stärke 1. Q: Mitte 3, Normale 3, Fläche, Größe, vier Ecken 12. selbst: Anteil des Raumwinkels genau auf der Fläche */
-const QB = 20; function quelle(Q, q, px, py, pz, selbst) {
+const QB = 20;
+/* Liegt ein Punkt in der Ebene des Feldes innerhalb seiner vier Kanten? Der Nachbar in derselben Ebene liegt daneben und zählt nicht */
+function drin(Q, q, px, py, pz) { let p = 0, m = 0; for (let i = 0; i < 4; i++) { const a = q + 8 + i * 3, b = q + 8 + (i + 1) % 4 * 3, dx = Q[b] - Q[a], dy = Q[b + 1] - Q[a + 1], dz = Q[b + 2] - Q[a + 2], x = px - Q[a], y = py - Q[a + 1], z = pz - Q[a + 2], s = (dy * z - dz * y) * Q[q + 3] + (dz * x - dx * z) * Q[q + 4] + (dx * y - dy * x) * Q[q + 5]; if (s > 0) p++; if (s < 0) m++; } return !(p && m); }
+function quelle(Q, q, px, py, pz, selbst) {
   const rx = px - Q[q], ry = py - Q[q + 1], rz = pz - Q[q + 2], r2 = rx * rx + ry * ry + rz * rz, g = Q[q + 7]; if (r2 > 16 * g * g) { const f = V4 * Q[q + 6] / (r2 * Math.sqrt(r2)); vx += rx * f; vy += ry * f; vz += rz * f; return; }
   const nx = Q[q + 3], ny = Q[q + 4], nz = Q[q + 5], h = rx * nx + ry * ny + rz * nz; let w = 0, ex = 0, ey = 0, ez = 0;
   for (let i = 0; i < 4; i++) {
@@ -22,7 +25,7 @@ const QB = 20; function quelle(Q, q, px, py, pz, selbst) {
     const ra = Math.sqrt(ax * ax + ay * ay + az * az), rb = Math.sqrt(bx * bx + by * by + bz * bz), s = ra + rb, l = log((s + d) / Math.max(s - d, 1e-9)) / d; ex += (dy * nz - dz * ny) * l; ey += (dz * nx - dx * nz) * l; ez += (dx * ny - dy * nx) * l;
     if (i === 1 || i === 2) { const o = q + 8, c = i === 1 ? q + 11 : q + 14, e = i === 1 ? q + 14 : q + 17, x1 = Q[o] - px, y1 = Q[o + 1] - py, z1 = Q[o + 2] - pz, x2 = Q[c] - px, y2 = Q[c + 1] - py, z2 = Q[c + 2] - pz, x3 = Q[e] - px, y3 = Q[e + 1] - py, z3 = Q[e + 2] - pz, l1 = Math.sqrt(x1 * x1 + y1 * y1 + z1 * z1), l2 = Math.sqrt(x2 * x2 + y2 * y2 + z2 * z2), l3 = Math.sqrt(x3 * x3 + y3 * y3 + z3 * z3); w += 2 * atan2(Math.abs(x1 * (y2 * z3 - z2 * y3) + y1 * (z2 * x3 - x2 * z3) + z1 * (x2 * y3 - y2 * x3)), l1 * l2 * l3 + (x1 * x2 + y1 * y2 + z1 * z2) * l3 + (x1 * x3 + y1 * y3 + z1 * z3) * l2 + (x2 * x3 + y2 * y3 + z2 * z3) * l1); }
   }
-  const o = Math.abs(h) < 1e-7 * g ? (r2 < g * g ? selbst * 2 * PI : 0) : h > 0 ? w : -w; vx += V4 * (ex + nx * o); vy += V4 * (ey + ny * o); vz += V4 * (ez + nz * o);
+  const o = Math.abs(h) < 1e-7 * g ? (selbst && drin(Q, q, px, py, pz) ? selbst * 2 * PI : 0) : h > 0 ? w : -w; vx += V4 * (ex + nx * o); vy += V4 * (ey + ny * o); vz += V4 * (ez + nz * o);
 }
 /* Viereck aus vier Ecken, Normale nach rechter Hand */
 function viereck(A, B, C, D) { const e = [C[0] - A[0], C[1] - A[1], C[2] - A[2]], f = [D[0] - B[0], D[1] - B[1], D[2] - B[2]]; let n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; const l = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1e-12; n = n.map(v => v / l); const m = [0, 1, 2].map(i => (A[i] + B[i] + C[i] + D[i]) / 4), flach = p => { const h = (p[0] - m[0]) * n[0] + (p[1] - m[1]) * n[1] + (p[2] - m[2]) * n[2]; return [p[0] - n[0] * h, p[1] - n[1] * h, p[2] - n[2] * h]; }; return [...m, ...n, l / 2, Math.sqrt(Math.max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], f[0] * f[0] + f[1] * f[1] + f[2] * f[2])), ...flach(A), ...flach(B), ...flach(C), ...flach(D)]; }
@@ -32,7 +35,7 @@ export class Stroemung {
   /* Tragende Fläche: Punkte P[i][j] auf der Mittellinie, i von der Nase zur Hinterkante, j nach außen. dicke[i][j]: Profildicke an diesen Punkten. kern: Radius des Wirbelkerns */
   flaeche(P, { name = '', dicke = null, kern = 0.002 } = {}) {
     const m = P.length - 1, n = P[0].length - 1, G = [], misch = (a, b, t) => [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * t); for (let i = 0; i <= m; i++) G.push(P[i].map((p, j) => i < m ? misch(p, P[i + 1][j], .25) : [p[0] + (p[0] - P[m - 1][j][0]) * .25, p[1] + (p[1] - P[m - 1][j][1]) * .25, p[2] + (p[2] - P[m - 1][j][2]) * .25]));
-    const f = { name, m, n, r0: this.nR, P, G, streifen: [] }, id = (i, j) => i < 0 || j < 0 || j >= n ? -1 : f.r0 + i * n + j, e = (A, B, plus, minus, lang, art) => { if (this.spiegel && Math.abs(A[2]) < 1e-9 && Math.abs(B[2]) < 1e-9) return; this.E.push({ A, B, plus, minus, lang, art, k: kern * kern, f, }); };
+    const f = { name, m, n, r0: this.nR, P, G, dicke, streifen: [] }, id = (i, j) => i < 0 || j < 0 || j >= n ? -1 : f.r0 + i * n + j, e = (A, B, plus, minus, lang, art) => { if (this.spiegel && Math.abs(A[2]) < 1e-9 && Math.abs(B[2]) < 1e-9) return; this.E.push({ A, B, plus, minus, lang, art, k: kern * kern, f, }); };
     for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { e(G[i][j], G[i][j + 1], id(i, j), id(i - 1, j), false, 'quer'); const a = [0, 1, 2].map(k => (P[i + 1][j][k] + P[i + 1][j + 1][k] - P[i][j][k] - P[i][j + 1][k]) / 2), c = [0, 1, 2].map(k => { const o = misch(P[i][j], P[i + 1][j], .75), p = misch(P[i][j + 1], P[i + 1][j + 1], .75); return (o[k] + p[k]) / 2; }), v = viereck(P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]); this.R.push({ c, n: v.slice(3, 6), A: v[6], tiefe: Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]), f, i, j }); if (dicke) this.D.push({ q: v, s: ((dicke[i + 1][j] + dicke[i + 1][j + 1] - dicke[i][j] - dicke[i][j + 1]) / 2) / Math.max(1e-9, Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2])), f, i, j }); }
     for (let j = 0; j <= n; j++) { for (let i = 0; i < m; i++) e(G[i][j], G[i + 1][j], id(i, j - 1), id(i, j), false, 'laengs'); e(G[m][j], G[m][j], id(m - 1, j - 1), id(m - 1, j), true, 'fahne'); }
     this.nR += m * n; this.fl.push(f); return f;

@@ -8,6 +8,8 @@ Ein Formel-Rennspiel im Browser mit echter Fahrphysik. Später baust du deine Fa
 
 - Ein Formelwagen auf dem Werkskurs, einer erfundenen Teststrecke mit 4,3 km
 - Fahrphysik mit 500 Schritten je Sekunde: Reifen mit Schlupf, Federung, Abtrieb, Verbrennungsmotor mit Hybrid, Differential, Bremsen
+- Aerodynamik aus der Form des Autos: Flügel mit dem Wirbelgitterverfahren, Unterboden als Kanal, Klappen, die auf Geraden flach werden, und Windschatten
+- Windkanal: Flügel einstellen, Rauch und Druck ansehen, zwei Versionen vergleichen, ins Auto übernehmen
 - Tastatur, Controller mit Vibration, Lenkrad mit Pedalen, Touch und Neigen
 - Reifen mit Temperatur, Druck und Verschleiß, fünf Mischungen, dazu Gummi, der sich auf der Ideallinie sammelt
 - Fahrhilfen: Automatik, Schlupfregelung, Blockierschutz, Lenkhilfe, Ideallinie
@@ -25,6 +27,7 @@ Kein Bauschritt, nur Node.js ab Version 22 für die Tests.
 
 ```
 npm test      # prüft die Physik gegen Referenzwerte
+npm run luft  # rechnet das Kennfeld neu, nötig nach Änderungen an der Form oder am Aerodynamik-Kern
 ```
 
 Zum Spielen am eigenen Rechner braucht es einen kleinen Webserver im Projektordner, weil Browser Module nicht direkt von der Festplatte laden.

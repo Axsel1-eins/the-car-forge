@@ -1,6 +1,6 @@
 # Plan für „The Car Forge“
 
-Stand: 25.12.2026. Die Meilensteine 1 bis 3 sind gebaut, beim zweiten fehlt noch der Messwert vom Handy.
+Stand: 25.12.2026. Die Meilensteine 1 bis 4 sind gebaut, beim zweiten fehlt noch der Messwert vom Handy.
 
 ## 1. Was taugt vom vorhandenen Code?
 
@@ -71,6 +71,8 @@ Das Spiel bekommt ein eigenes Reglement, angelehnt an 2026. Es liegt als Datei v
 - **Reifendruck:** Mindestdruck 25 psi vorne und 24 psi hinten, höchstens 70 °C aus der Heizdecke, 0,133 und 0,127 psi je Grad ([FIA, Barcelona 2026](https://www.fia.com/system/files/decision-document/2026_barcelona-catalunya_grand_prix_-_competition_notes_-_pirelli_preview_v2.pdf), [FIA, Großbritannien 2026](https://www.fia.com/system/files/decision-document/2026_british_grand_prix_-_competition_notes_-_pirelli_preview.pdf)).
 - **Mischungen:** Arbeitsbereiche nach [Pirelli 2019](https://press.pirelli.com/whats-new-with-pirellis-2019-formula-1-tyres/), Abstände 0,6 bis 1,0 s je Stufe nach [Autosport](https://www.autosport.com/f1/news/141684/pirelli-reveals-gap-between-2019-tyre-types).
 - **Gummi auf der Linie:** bis zu 2 s je Runde zwischen grüner und eingefahrener Strecke ([Nextgen-Auto](https://amp.nextgen-auto.com/en/formula-1/Track-evolution-in-Formula-1,31611.html)), rund 10 % mehr Haftung auf der Linie ([Motorsport](https://www.motorsport.com/f1/news/what-is-really-going-on-with-miamis-formula-1-track-surface/10466554/)).
+- **Aerodynamik, Rechenverfahren:** Flügel „Warren 12“ mit bekannter Lösung ([Mason, Virginia Tech, Kapitel 6](https://archive.aoe.vt.edu/mason/Mason_f/CAtxtChap6.pdf)); Frontflügelprofil Tyrrell 026 in acht Höhen über dem Boden, gemessen im Windkanal ([Universität Southampton](https://eprints.soton.ac.uk/21339/), [TU Delft](https://repository.tudelft.nl/file/File_ec8400ef-f0a8-48d5-9c67-f266aa15a07b)); Endplatten nach Hoerner, Bodennähe nach Wieselsberger, Kugel nach Formel.
+- **Aerodynamik, ganzes Auto:** Hinterherfahren 2026: 80 % Abtrieb bei 10 m, 90 % bei 20 m Abstand ([The Race](https://www.the-race.com/formula-1/exclusive-new-data-f1-aero-losses-ruining-close-racing)). Räder tragen 25 bis 40 % des Widerstands ([Autosport](https://www.autosport.com/f1/news/149705/how-does-a-formula-1-car-work)), Unterboden rund die Hälfte des Abtriebs ([Mercedes](https://mercedesamgf1.com/news/feature-downforce-in-formula-one-explained)). Flügel stellen in höchstens 0,4 s um ([FIA](https://api.fia.com/news/f1s-new-era-everything-you-need-know-about-how-fia-making-formula-1-more-competitive-more), [F1](https://www.formula1.com/en/latest/article/2026-regulations-explained-all-you-need-to-know-about-f1s-new-aerodynamics.7IAt0auc32UkCEFE5ypkTB.7IAt0auc32UkCEFE5ypkTB), [The Race](https://www.the-race.com/formula-1/f1-2026-partial-aero-mode-explained/)).
 - **Noch offen:** Parc fermé. Den Wert hole ich vor dem Rennwochenende aus dem FIA-Text.
 
 ## 5. Meilensteine

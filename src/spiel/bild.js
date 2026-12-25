@@ -3,7 +3,7 @@
 const VS = `#version 300 es
 layout(location=0) in vec3 ort; layout(location=1) in vec3 nor; layout(location=2) in vec3 far; layout(location=3) in float art;
 uniform mat4 uSicht, uLage, uLicht; out vec3 vOrt, vNor, vFar, vEigen; out vec4 vSchatten; flat out int vArt;
-void main() { vec4 w = uLage * vec4(ort, 1.); vOrt = w.xyz; vEigen = ort; vNor = mat3(uLage) * nor; vFar = far; vArt = int(art + .5); vArt = vArt < 9 ? vArt : vArt == 10 ? 6 : vArt == 12 || vArt == 15 ? 0 : vArt == 16 ? 4 : vArt == 11 ? 8 : 1; vSchatten = uLicht * vec4(w.xyz + normalize(vNor) * .02, 1.); gl_Position = uSicht * w; }`;
+void main() { vec4 w = uLage * vec4(ort, 1.); vOrt = w.xyz; vEigen = ort; vNor = mat3(uLage) * nor; vFar = far; vArt = int(art + .5); vArt = vArt < 9 ? vArt : vArt == 10 ? 6 : vArt == 12 || vArt == 15 ? 0 : vArt == 16 ? 4 : vArt == 11 ? 8 : vArt == 23 || vArt == 25 ? 0 : 1; vSchatten = uLicht * vec4(w.xyz + normalize(vNor) * .02, 1.); gl_Position = uSicht * w; }`;
 const FS = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
 in vec3 vOrt, vNor, vFar, vEigen; in vec4 vSchatten; flat in int vArt; uniform vec3 uAuge, uSonne; uniform sampler2DShadow uTiefe; uniform vec4 uFlecken[4]; uniform float uGlut; out vec4 aus;
@@ -58,6 +58,7 @@ export class Bild {
     if (zelle) { const m = new Map(); for (let i = 0; i < I.length; i += 3) { const p = I[i] * 10, k = Math.floor(o.v[p] / zelle) + ',' + Math.floor(o.v[p + 2] / zelle); let l = m.get(k); if (!l) m.set(k, l = []); l.push(I[i], I[i + 1], I[i + 2]); } const neu = new Uint32Array(I.length); let s = 0; for (const l of m.values()) { let u = [1e9, 1e9, 1e9], v = [-1e9, -1e9, -1e9]; for (const q of l) for (let e = 0; e < 3; e++) { const w = o.v[q * 10 + e]; u[e] = Math.min(u[e], w); v[e] = Math.max(v[e], w); } neu.set(l, s); const m = u.map((q, e) => (q + v[e]) / 2); teile.push({ ab: s, n: l.length, m, r: Math.hypot(...u.map((q, e) => v[e] - q)) / 2 }); s += l.length; } I = neu; } else teile.push({ ab: 0, n: I.length, m: null, r: 0 });
     const e = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, e); g.bufferData(g.ELEMENT_ARRAY_BUFFER, I, g.STATIC_DRAW); g.bindVertexArray(null); return { a, teile, beidseitig };
   }
+  frei(n) { this.g.deleteVertexArray(n.a); }
   /* Ideallinie zum Einblenden: Band aus [x, y, z, wie sehr bremsen] */
   setzeLinie(P) { const g = this.g; this.linieN = P.length / 4; g.bindBuffer(g.ARRAY_BUFFER, this.linieB); g.bufferData(g.ARRAY_BUFFER, P, g.DYNAMIC_DRAW); }
   groesse(dpr) { const c = this.cv, w = Math.max(1, Math.round(c.clientWidth * dpr * this.mass)), h = Math.max(1, Math.round(c.clientHeight * dpr * this.mass)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } }
