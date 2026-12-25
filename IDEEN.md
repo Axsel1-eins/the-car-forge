@@ -19,6 +19,27 @@ Wird erst eingebaut, wenn der Besitzer es sagt.
 - Mods als reine Daten: Autos, Motoren und Strecken als Werte austauschen, ohne fremden Programmcode
 - Eigener Motor in der Werkstatt: Zylinder, Zündfolge und Turbo ändern Leistung und Klang (`klang.js` rechnet den Klang schon aus dem Bau)
 
+## Zugesagt: kommt alles, Reihenfolge noch offen
+
+Der Besitzer am 25.12.2026: „wir machen alles und Kommentatoren kommen später“. Der Teile-Editor bleibt zuerst.
+
+- Technische Defekte im Rennen, etwa an Getriebe oder Hybrid (nach dem Teileverschleiß)
+- Rückspiegel und Anzeige, wo Gegner neben dir sind
+- Schnellmenü beim Fahren: Bremsbalance, Differential, Energie
+- Strecken rückwärts fahren
+- Fahrschule: Bremsen, Kurven, Windschatten Schritt für Schritt
+- Abzeichen und Statistiken
+- Gegner passen sich dem Können an, nur als offene Einstellung vor dem Rennen
+- Karriere zu zweit am selben PC
+- Fabrik ausbauen: besserer Windkanal, schnellere Fertigung
+- Nachwuchsklasse mit einfacheren Autos
+- Klassische Autos mit eigenen Namen
+- Fernseh-Präsentation: Startaufstellung, Einblendungen, Zeitlupen
+- Boxenfunk per Sprache, soweit der Browser es kann
+- VR-Brille
+- Weltweite Bestenlisten, Ligen und Online-Events: brauchen einen externen Dienst, vorher mit dem Besitzer absprechen
+- Später: eigene Kommentatoren mit erfundenen Namen, keine Stimmen echter Personen
+
 ## Wohin es gehen soll (Worte des Besitzers)
 
 - „die Physiks engine soll eh zum stärksten Gerät werden was die Website zu bieten hat und sie soll eigentlich größsten Teils als Simulator dienen“

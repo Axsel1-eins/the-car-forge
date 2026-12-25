@@ -3,7 +3,7 @@
 Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte auf Deutsch, einfach formuliert.
 
 ## Stand
-- 25.12.2026: **Meilenstein 6 gebaut (0.6.0):** Reglement mit Abnahme und Budget in der Werkstatt, Setup mit sofortiger Messfahrt, Renningenieur, Plankenabrieb. Neuer Motorsound aus dem Nebenchat (Zylinder für Zylinder gerechnet). Physik geändert: Bremsen in Kurven, Automatik, Steilkurve ohne Knick. 101 Tests.
+- 25.12.2026: **Meilenstein 6 gebaut (0.6.0):** Reglement mit Abnahme und Budget in der Werkstatt, Setup mit sofortiger Messfahrt, Renningenieur, Plankenabrieb. Neuer Motorsound aus dem Nebenchat (Zylinder für Zylinder gerechnet). Physik geändert: Bremsen in Kurven, Automatik, Steilkurve ohne Knick. 98 Tests.
 - 25.12.2026: **Meilenstein 5 gebaut (0.5.0):** Werkstatt mit ziehbaren Punkten am 3D-Auto, Material, Prüfstand, Vorlagen, Garage, Datei und Link (`#auto=`), Anleitung; echte Querlenker; Teile brechen beim Fahren. 83 Tests.
 - 25.12.2026: **Meilenstein 4 gebaut (0.4.0):** Aerodynamik aus der Form, Klappen mit Freigabezonen, Windschatten mit Vorausfahrer, Windkanal mit Vergleich und Einbau ins Auto. 65 Tests.
 - Auftrag des Besitzers (25.12.2026): „bitte frag nicht mehr mach das ganze Rennspiel fertig“. Also Meilenstein 5 bis 12 nacheinander bauen, testen, hochladen.
