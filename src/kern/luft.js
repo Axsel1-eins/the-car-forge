@@ -65,13 +65,13 @@ export function kennfeld(entwurf, d, S = Array.from({ length: STUETZEN }, (_, i)
   const w = []; for (let s = 0; s < 3; s++) for (const hv of HV) for (const hh of HH) { const a = bogen(klemm(hv, GV[0], GV[2]), GV), b = bogen(klemm(hh, GH[0], GH[2]), GH), f = k => { let t = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) t += S[s * 9 + i * 3 + j][k] * a[i] * b[j]; return t; }, B = kanal(entwurf.boden, d, hv, hh, { ende: f(8) }); w.push(f(0), f(1), f(2), B.ca, B.cw, B.x, f(3), f(4), f(5), f(6), f(7)); }
   return { w: w.map(v => Math.round(v * 1e5) / 1e5), cwRest: REST.raeder + REST.rumpf + REST.kuehlung + REST.lenker, caRest: -REST.auftriebRad };
 }
-/* Liest das Kennfeld. Ergebnis T: fünf Teile mit je [ca, cw, x, y]: Frontflügel, Unterboden, Heckflügel, Karosserie, Räder */
+/* Liest das Kennfeld. lf im Kennfeld: Abstand Schwerpunkt bis Vorderachse, mit dem gerechnet wurde; hat das Auto einen anderen, rücken alle Angriffspunkte mit. Ergebnis T: fünf Teile mit je [ca, cw, x, y]: Frontflügel, Unterboden, Heckflügel, Karosserie, Räder */
 export class Luft {
-  constructor(feld, d) { this.feld = feld; this.d = d; this.w = Float64Array.from(feld.w); this.T = [[0, 0, 0, .16], [0, 0, 0, .05], [0, 0, 0, .88], [0, 0, 0, .40], [feld.caRest, feld.cwRest, 0, .40]]; this.o = new Float64Array(WERTE); const t = bilanz(this.lies(.020, .045, 0, 0).map(([ca, cw, x, y]) => ({ ca, cw, x, y })), d); this.typ = { ca: t.ca, cw: t.cw, caV: t.caV, caH: t.caH }; }
+  constructor(feld, d) { this.feld = feld; this.d = d; this.dx = d.lf - (feld.lf ?? d.lf); this.w = Float64Array.from(feld.w); this.T = [[0, 0, 0, .16], [0, 0, 0, .05], [0, 0, 0, .88], [0, 0, 0, .40], [feld.caRest, feld.cwRest, 0, .40]]; this.o = new Float64Array(WERTE); const t = bilanz(this.lies(.020, .045, 0, 0).map(([ca, cw, x, y]) => ({ ca, cw, x, y })), d); this.typ = { ca: t.ca, cw: t.cw, caV: t.caV, caH: t.caH }; }
   lies(hv, hh, fv, fh) {
     const suche = (X, x) => { let i = 0; while (i < X.length - 2 && x > X[i + 1]) i++; return [i, klemm((x - X[i]) / (X[i + 1] - X[i]), 0, 1)]; }, [i, a] = suche(HV, hv), [j, b] = suche(HH, hh), o = this.o, w = this.w, nh = HH.length, nv = HV.length, k = (i * nh + j) * WERTE, r = nh * WERTE, s = nv * r, g0 = 1 - fv, g1 = fv - fh, g2 = fh, p = (1 - a) * (1 - b), q = (1 - a) * b, u = a * (1 - b), v = a * b;
     for (let n = 0; n < WERTE; n++) { let t = 0; for (let m = 0; m < 3; m++) { const g = m === 0 ? g0 : m === 1 ? g1 : g2; if (g === 0) continue; const z = m * s + k + n; t += g * (w[z] * p + w[z + WERTE] * q + w[z + r] * u + w[z + r + WERTE] * v); } o[n] = t; }
-    const T = this.T; T[0][0] = o[0]; T[0][1] = o[1]; T[0][2] = o[2]; T[1][0] = o[3]; T[1][1] = o[4]; T[1][2] = o[5]; T[2][0] = o[6]; T[2][1] = o[7]; T[2][2] = o[8]; T[3][0] = o[9]; T[3][2] = Math.abs(o[9]) > 1e-3 ? klemm(o[10] / o[9], -1, 1) : 0; return T;
+    const T = this.T; T[0][0] = o[0]; T[0][1] = o[1]; T[0][2] = o[2]; T[1][0] = o[3]; T[1][1] = o[4]; T[1][2] = o[5]; T[2][0] = o[6]; T[2][1] = o[7]; T[2][2] = o[8]; T[3][0] = o[9]; T[3][2] = Math.abs(o[9]) > 1e-3 ? klemm(o[10] / o[9], -1, 1) : 0; T[4][2] = 0; for (let n = 0; n < 5; n++) T[n][2] += this.dx; return T;
   }
 }
 /* Feste Beiwerte ohne Kennfeld, für Vergleichswagen aus veröffentlichten Daten */

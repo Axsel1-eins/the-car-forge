@@ -14,6 +14,10 @@ export function kurve(C, E) {
   return { B, f: x => { const y = B * x; return sin(C * atan(y - E * (y - atan(y)))); }, anstieg: B * C };
 }
 
+/* Sturz: Lehnt sich das Rad zur Kurvenmitte, haftet es quer etwas besser, am besten bei 2,5 Grad gegenüber der Straße. Lehnt es sich weg, verliert es. Beim Bremsen und Beschleunigen kostet jede Neigung.
+   Größenordnung wie bei Rennreifen üblich: 2 % Gewinn, 2 % Verlust längs bei 3 Grad (Annahme, Messwerte gibt kein Hersteller heraus) */
+const NEIG0 = .0436, NEIG_Y = 10.5, NEIG_X = 7.3;
+
 export const LUFTDRUCK = 101325, NULL_C = 273.15;
 /* Haftung je nach Temperatur der Oberfläche: im Fenster voll, darunter 0,186 % und darüber 0,091 % weniger je Grad (West/Limebeer, Bild 2a) */
 export const haftWarm = (T, [a, b]) => Math.max(0.6, T < a ? 1 - 0.00186 * (a - T) : T > b ? 1 - 0.00091 * (T - b) : 1);
@@ -41,13 +45,13 @@ export class Reifen {
     this.haft = m.haft * haftWarm(this.To, m.fenster) * haftAlt(this.ab / W.profil) * (1 - 0.065 * roh * roh) * (1 - 0.08 * q - 0.25 * q * q);      // neu ist die Oberfläche noch glatt, nach rund einer Runde ist sie eingefahren
     this.steif = 1 + 0.7 * q; this.weich = 1 - 0.3 * q; this.cr = 0.012 * (1 - 0.4 * q + 0.28 * q * q);      // mehr Druck: steifer, reagiert früher, rollt leichter (Rollwiderstand ~ Druck^-0,4 nach SAE J2452)
   }
-  /* Vx, Vy: Tempo des Aufstandspunkts längs und quer; Vr: Umfangsgeschwindigkeit des Rades; luft, boden: Grad Celsius; rau: wie stark der Belag am Gummi reibt */
-  schritt(dt, Fz, Vx, Vy, Vr, grip, luft = 25, boden = 35, rau = 1) {
+  /* Vx, Vy: Tempo des Aufstandspunkts längs und quer; Vr: Umfangsgeschwindigkeit des Rades; luft, boden: Grad Celsius; rau: wie stark der Belag am Gummi reibt; neig: Neigung des Rades zur Straße nach rechts (rad) */
+  schritt(dt, Fz, Vx, Vy, Vr, grip, luft = 25, boden = 35, rau = 1, neig = 0) {
     const d = this.d, V = Vx < 0 ? -Vx : Vx, gx = Vr - Vx, gy = -Vy; if (Fz <= 0) { this.leer(); this.reib = this.dab = 0; if (this.m) this.waerme(dt, 0, V, luft, boden, 0); return; }
     const u0 = this.u, w0 = this.w; this.u = (this.u + gx * dt) / (1 + V * dt / d.lx); this.w = (this.w + gy * dt) / (1 + V * dt / d.ly);
     const last = (1 + d.kLast * (Fz / d.Fz0 - 1)) * this.weich, kp = d.kappa * last, ap = d.alpha * last, ruhe = 0.005 * klemm(1 - V / 3, 0, 1); let sx = (this.u + gx * ruhe) / d.lx / kp, sy = (this.w + gy * ruhe) / d.ly / ap, rho = Math.sqrt(sx * sx + sy * sy);
     const max = 3 + 9 * klemm(V / 10, 0, 1); if (rho > max) { const k = max / rho; this.u *= k; this.w *= k; sx *= k; sy *= k; rho = max; }      // völlig rutschend verformt er sich nicht weiter
-    const g = rho > 1e-9 ? this.f(rho) / rho : this.anstieg, h = grip * this.haft, mx = this.mux(Fz) * h, my = this.muy(Fz) * h; this.Fx = mx * Fz * g * sx; this.Fy = my * Fz * g * sy; this.rho = rho; this.kappa = this.u / d.lx; this.alpha = atan(this.w / d.ly);
+    const g = rho > 1e-9 ? this.f(rho) / rho : this.anstieg, h = grip * this.haft, in_ = neig * sy / Math.sqrt(rho * rho + .02), mx = this.mux(Fz) * h * (1 - NEIG_X * neig * neig), my = this.muy(Fz) * h * (1 + Math.max(-.2, NEIG_Y * in_ * (2 * NEIG0 - in_))); this.Fx = mx * Fz * g * sx; this.Fy = my * Fz * g * sy; this.rho = rho; this.kappa = this.u / d.lx; this.alpha = atan(this.w / d.ly);
     this.Mz = -this.Fy * d.nachlauf * Math.max(0, 1 - rho * 0.7);      // der pneumatische Nachlauf verschwindet kurz vor dem Rutschen: Die Lenkung wird leicht
     if (this.m) { this.reib = Math.max(0, this.Fx * (gx - (this.u - u0) / dt) + this.Fy * (gy - (this.w - w0) / dt)); this.waerme(dt, Fz, V, luft, boden, rau); }      // was nicht in die Verformung geht, wird Reibung
   }

@@ -27,7 +27,7 @@ export const ENTWURF = {
       [[.135, .950, .152, .156, .045, .09, .037], [.26, .911, .160, .173, .058, .09, .046], [.4, .861, .175, .185, .064, .09, .046], [.6, .801, .196, .174, .057, .09, .046], [.675, .786, .202, .166, .050, .08, .037]],
       [[.135, .807, .208, .109, .039, .08, .026], [.26, .751, .230, .132, .054, .08, .035], [.4, .690, .253, .145, .063, .08, .044], [.6, .641, .266, .131, .052, .08, .035], [.675, .632, .264, .127, .044, .07, .035]]
     ],
-    klappe: { teile: [1, 2], a: [.925, .160, .135], b: [.760, .211, .675], flach: .34 }, winkel: 0,
+    klappe: { teile: [1, 2], a: [.925, .160, .135], b: [.760, .211, .675], flach: .34 }, winkel: 0, bau: { stoff: 'cfk', wand: .0016 },
     platte: [[1.035, .475, .118, .678], null, [.930, .540, .375, .678]]
   },
   heck: {
@@ -36,11 +36,15 @@ export const ENTWURF = {
       [[0, -.450, .873, .112, .042, .09, .05], [.30, -.450, .875, .112, .041, .09, .05], [.555, -.445, .902, .108, .026, .08, .04]],
       [[0, -.556, .914, .076, .033, .09, .04], [.30, -.556, .915, .076, .032, .09, .04], [.555, -.550, .927, .076, .020, .08, .03]]
     ],
-    klappe: { teile: [1, 2], a: [-.590, .930, 0], b: [-.590, .930, .555], flach: .42 }, winkel: 0,
+    klappe: { teile: [1, 2], a: [-.590, .930, 0], b: [-.590, .930, .555], flach: .42 }, winkel: 0, bau: { stoff: 'cfk', wand: .0008 },
     platte: [[-.430, -.640, .335, .362], [-.330, -.690, .480, .372], [-.200, -.750, .720, .557], null]
   },
+  /* Radaufhängung, Punkte und Zählweise wie in lenker.js. Die Punkte halten beim Einfedern die Spur auf 0,02 Grad genau, das Rollzentrum liegt vorne 33 und hinten 44 mm hoch */
+  lenkerV: { uv: [.22, .190, .165], uh: [-.32, .201, .195], ua: [.004, .215, .715], ov: [.24, .420, .165], oh: [-.30, .404, .185], oa: [-.014, .485, .690], si: [.15, .319, .165], sa: [.125, .370, .705], di: [-.04, .495, .175], da: [-.012, .245, .690], sturz: -3, spur: -.1, bau: { stoff: 'cfk', breit: .054, dick: .020, wand: .0035 } },
+  lenkerH: { uv: [.40, .225, .160], uh: [-.18, .190, .080], ua: [0, .215, .640], ov: [.34, .435, .130], oh: [-.20, .415, .080], oa: [0, .495, .620], si: [-.14, .298, .080], sa: [-.13, .340, .635], di: [.12, .150, .170], da: [.02, .460, .600], sturz: -1.5, spur: .1, bau: { stoff: 'cfk', breit: .054, dick: .020, wand: .0035 } },
   /* Unterboden: Mitte tief, außen um stufe höher, hinten der Diffusor. x vorne ab der Vorderachse, hinten ab der Hinterachse; hoehe: Anstieg des Diffusors; kante: Abstand der Seitenkante zur äußeren Fläche */
-  boden: { start: -.42, voll: -1.10, ende: -.300, diffusor: .525, mitte: .30, breit: .715, stufe: .050, hoehe: .115, diffBreit: .345, kante: .012, planke: .010 }
+  boden: { start: -.42, voll: -1.10, ende: -.300, diffusor: .525, mitte: .30, breit: .715, stufe: .050, hoehe: .115, diffBreit: .345, kante: .012, planke: .010, bau: { stoff: 'cfk', haut: .0006, kern: .012 } },
+  ballast: 0
 };
 /* Entwurf mit anders eingestellten Klappen, Winkel in rad: mehr heißt steiler */
 export const mitWinkel = (vorn, heck, E = ENTWURF) => ({ ...E, vorn: { ...E.vorn, winkel: vorn }, heck: { ...E.heck, winkel: heck } });
