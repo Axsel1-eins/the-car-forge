@@ -33,12 +33,13 @@ async function grafikStart(stufe3) {
 async function aufbau(stufe3, melde = () => {}) {
   umbau = true; if (B) { const alt = B; frisch(); alt.weg?.(); } B = await grafikStart(stufe3); horchen(); netze = {}; await melde(48, 'Asphalt, Randsteine und Mauern …'); if (B.gross) { formen.strecke ||= Form.strecke(S, L, true); formen.land ||= Form.umgebung(S, true); formen.bau ||= Umwelt.bauten(S, L); netze.strecke = B.netz(formen.strecke, 260); await melde(62, 'Hügel, Bäume und Tribünen …'); netze.welt = B.netz(formen.land.netz, 1100); netze.bauten = B.netz(formen.bau.netz, 260, true); B.landschaft(S, formen.land, formen.bau); await melde(80, 'Auto wird montiert …'); const f = [.5, .75, 1, 1.3][B.stufe]; B.wagenStoffe(FARBEN, ANSTRICH, [ROHLING.lf - 1.70, .772]); netze.auto = B.netz(Wagen.wagen(ROHLING, FARBEN, f)); netze.radV = B.netz(Wagen.rad(ROHLING.rad.RV, .28, FARBEN, f)); netze.radH = B.netz(Wagen.rad(ROHLING.rad.RH, .375, FARBEN, f)); netze.lenker = B.netz(Wagen.lenkrad(FARBEN)); B.setzeSchirm(schirm); }
   else { netze.strecke = B.netz(Form.strecke(S, L), 120); await melde(62, 'Hügel, Bäume und Tribünen …'); netze.welt = B.netz(Form.umgebung(S), 160); await melde(80, 'Auto wird montiert …'); netze.auto = B.netz(Form.auto(ROHLING, FARBEN)); netze.radV = B.netz(Form.rad(ROHLING.rad.RV, .28, FARBEN)); netze.radH = B.netz(Form.rad(ROHLING.rad.RH, .375, FARBEN)); netze.lenker = B.netz(steuerrad()); }
+  if (B.gross) { await melde(88, 'Oberflächen werden vorbereitet …'); B.nurStellen = true; malen(.016, 5000, 1, false); B.nurStellen = false; await B.vorbereiten(); }
   stufe = 0; takt = langsam = 0; umbau = false;
 }
 /* Wie lange braucht ein Bild wirklich? Erst wenige, dann viele Bilder am Stück: Der Unterschied ist die reine Rechenzeit, ohne die Wartezeit des Browsers.
    Blick auf Tribünen und Boxen, unabhängig davon, wie oft der Bildschirm wechselt */
 async function rechenzeit() {
-  if (!B.gross) return 0; const alt = schau, z = []; let t = 5000; const lauf = async n => { const t0 = performance.now(); for (let i = 0; i < n; i++) { B.weiter(); malen(.016, t += 16, 1, false); } await B.fertig(); return performance.now() - t0; }; schau = [[-7.5, 2.1, 0], [12, .9, 0], 60]; umbau = true; await lauf(4); await lauf(3); for (let i = 0; i < 3; i++) z.push((-(await lauf(2)) + await lauf(10)) / 8); schau = alt; umbau = false; return max(.1, z.sort((a, b) => a - b)[1]);
+  if (!B.gross) return 0; const alt = schau, z = []; let t = 5000; const lauf = async n => { const t0 = performance.now(); for (let i = 0; i < n; i++) { B.weiter(); malen(.016, t += 16, 1, false); } await B.fertig(); return performance.now() - t0; }; schau = [[-7.5, 2.1, 0], [12, .9, 0], 60]; umbau = true; await lauf(4); await lauf(3); for (let i = 0; i < 3; i++) z.push((-(await lauf(2)) + await lauf(10)) / 8); schau = alt; umbau = false; return max(.1, Math.min(...z));
 }
 /* Passende Stufe suchen: Ziel sind 60 Bilder je Sekunde mit etwas Luft. Das Ergebnis wird gemerkt */
 async function aufbauAuto(melde) {
@@ -93,9 +94,9 @@ let schau = null; const bo = {}; function kamera(R, p, dt, t) {
 }
 
 /* ---- Bild für Bild ---- */
-let tAlt = 0, fps = 60, langsam = 0, schnell = 0, takt = 0, nr = 0; const ruhe = new Set();
+let tAlt = 0, fps = 60, dauer = 1 / 60, langsam = 0, schnell = 0, takt = 0, nr = 0; const ruhe = new Set();
 function bild(t) {
-  requestAnimationFrame(bild); const roh = min(.1, max(0, (t - tAlt) / 1000)); tAlt = t; if (!roh || umbau) return; if (messung) messung.push(roh); fps += (1 / roh - fps) * .04; nr++; guete(roh); const faehrt = ort === 'fahrt';
+  requestAnimationFrame(bild); const roh = min(.1, max(0, (t - tAlt) / 1000)); tAlt = t; if (!roh || umbau) return; if (messung) messung.push(roh); dauer += (roh - dauer) * .04; fps = 1 / dauer; nr++; guete(roh); const faehrt = ort === 'fahrt';
   if (faehrt) { if (ein.neu('pause')) { pause(); } else { if (ein.neu('kamera')) { set.kamera = (set.kamera + 1) % KAMERAS.length; sichern(); sage(KAMERAS[set.kamera], 1.3); } if (ein.neu('telemetrie')) { set.messwerte = !set.messwerte; sichern(); $('#messen').hidden = !set.messwerte; } physik(roh); } } else { ein.lesen(roh, auto); ein.drueck.clear(); }
   malen(roh, t, faehrt ? klemm(rest / DT, 0, 1) : 1, faehrt); klang.stelle(auto, !faehrt); if (faehrt && nr % 2 === 0) anzeigen(auto.k.p); if (sagBis && t > sagBis) { $('#ansage').classList.remove('an'); sagBis = 0; }
 }

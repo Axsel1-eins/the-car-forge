@@ -21,7 +21,9 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Gleiches Rechnen auf jedem Gerät, darum eigene Funktionen für Sinus und Co. Keine Gegner, die je nach Abstand schneller werden.
 - Kantenglättung: vier Proben je Bildpunkt statt zeitlichem Hochrechnen. Beim Fahren verglichen: gleich schnell, aber viel schärfer. Hochrechnen (TAAU) bleibt als `?zeitlich` erhalten.
 - Bremse ist der Prozessor, nicht die Grafikkarte: Jeder Zeichenbefehl kostet rund 0,01 ms. Darum große Felder, ein gemeinsamer Stoff für Bauten (`BUENDEL`) und Scharen für alles, was oft vorkommt. Bäume, Gras und Leute liegen auf Ebene 1 und fehlen im Vorlauf für den Umgebungsschatten.
-- Rechenzeit messen: Unterschied zwischen 2 und 10 Bildern am Stück (`rechenzeit()`). three.js zeichnet je Takt nur einmal, darum vorher `B.weiter()`.
+- Rechenzeit messen: Unterschied zwischen 2 und 10 Bildern am Stück (`rechenzeit()`). three.js zeichnet je Takt nur einmal, darum vorher `B.weiter()`. Es gilt die kleinste von drei Messungen, denn Störungen machen nur langsamer.
+- Erster Start: `B.vorbereiten()` übersetzt alle Oberflächen gleichzeitig, bevor das erste Bild kommt (5,2 statt 7,5 s mit leerem Zwischenspeicher).
+- Bilder aus dem Prüfbrowser: Bei 2360 × 1640 mit WebGPU bleibt nur die Bildaufnahme hängen, das Spiel läuft weiter. Tablets quer darum mit Faktor 1 aufnehmen.
 - Texturen an Nähten: Ableitungen vor dem `select` ausrechnen und mit `.grad()` übergeben, sonst gibt es gepunktete Linien.
 - Auto nach Reglement: höchstens 1,90 m breit, Frontflügel 1,80 m (Test prüft das). Alle Werbenamen sind erfunden.
 - Bewegungsunschärfe beim Fahren ab Werk aus, der Besitzer mag keine unscharfen Bilder.

@@ -155,8 +155,10 @@ export class Grafik {
     const c = this.kam, zahl = new Map(); for (const d of dinge) { const nr = zahl.get(d.netz) || 0; zahl.set(d.netz, nr + 1); const q = this.kopie(d.netz, nr, !!d.wirft); q.visible = !d.weg; if (d.netz.fest && q.da) continue; q.da = true; q.matrix.fromArray(d.lage); q.matrixWorldNeedsUpdate = true; }
     const fov = k.winkel * 180 / Math.PI, nah = k.nah || .12; if (Math.abs(c.fov - fov) > 1e-3 || c.near !== nah) { c.fov = fov; c.near = nah; c.updateProjectionMatrix(); } c.position.set(...k.auge); c.up.set(...k.oben); c.lookAt(...k.ziel); c.updateMatrixWorld(); this.kugel.position.copy(c.position); this.sichten();
     if (!this.felder) { const l = this.sonne; l.target.position.set(...mitte); l.position.copy(this.u.sonne.value).multiplyScalar(300).add(l.target.position); l.target.updateMatrixWorld(); } else { const l = this.sonne; l.target.position.set(0, 0, 0); l.position.copy(this.u.sonne.value); }
-    for (let i = 0; i < 4; i++) this.u.flecken.array[i].set(flecken[i * 4], flecken[i * 4 + 1], flecken[i * 4 + 2], flecken[i * 4 + 3]); this.u.glut.value = glut; this.u.hoehe.value = mitte[1] - .3; this.linie.visible = this.linieN > 0; this.R.info.reset(); this.pipeline.render(); this.dreiecke = this.R.info.render.triangles;
+    for (let i = 0; i < 4; i++) this.u.flecken.array[i].set(flecken[i * 4], flecken[i * 4 + 1], flecken[i * 4 + 2], flecken[i * 4 + 3]); this.u.glut.value = glut; this.u.hoehe.value = mitte[1] - .3; this.linie.visible = this.linieN > 0; if (this.nurStellen) return; this.R.info.reset(); this.pipeline.render(); this.dreiecke = this.R.info.render.triangles;
   }
+  /* übersetzt alle Oberflächen vorab und gleichzeitig. Sonst macht es das erste Bild, eine nach der anderen, und das Spiel steht so lange */
+  async vorbereiten() { try { await Promise.all(this.paesse.map(q => q.compileAsync(this.R))); } catch (f) { console.warn('Vorbereiten:', f); } }
   /* zählt das Bild weiter; nur nötig, wenn mehrere Bilder in einem Takt gezeichnet werden (beim Messen) */
   weiter() { this.R._nodes?.nodeFrame?.update(); }
   /* wartet, bis die Grafikkarte wirklich fertig ist */
