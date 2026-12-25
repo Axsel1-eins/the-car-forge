@@ -61,6 +61,7 @@ export const misch = (a, b, t) => a + (b - a) * t;
 export const weich = t => { const u = klemm(t, 0, 1); return u * u * (3 - 2 * u); };
 
 /* Zufall mit Startzahl, überall gleich */
-export function zufall(saat) { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+/* Zufall mit Saat: gleiche Saat, gleiche Zahlen. r.stand() liest den Zustand, r.stand(x) setzt ihn (fürs Zurückspulen) */
+export function zufall(saat) { let a = saat >>> 0; const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; r.stand = x => x === undefined ? a : a = x >>> 0; return r; }
 /* Fester Zufallswert −1 bis 1 zu einer ganzen Zahl */
 export function streu(n) { let a = Math.imul(n | 0, 0x9E3779B1) >>> 0; a = Math.imul(a ^ (a >>> 16), 0x85EBCA6B) >>> 0; a = Math.imul(a ^ (a >>> 13), 0xC2B2AE35) >>> 0; return ((a ^ (a >>> 16)) >>> 0) / 2147483648 - 1; }
