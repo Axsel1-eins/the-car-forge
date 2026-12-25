@@ -82,6 +82,11 @@ export class Strecke {
     }
     o.h = h; o.belag = belag; o.mauer = m(rechts ? this.wandR : this.wandL) - Math.abs(n); o.tx = wx; o.tz = wz; const gx = st * wx - hang * wz, gz = st * wz + hang * wx, l = 1 / Math.sqrt(1 + gx * gx + gz * gz); o.nx = -gx * l; o.ny = l; o.nz = -gz * l; return o;
   }
+  /* Zonen, in denen sich die Flügel flach stellen dürfen: jede Gerade, die lang genug ist. Ergebnis: Reihen [Anfang, Ende] in Metern, das Ende darf hinter der Startlinie liegen */
+  get zonen() {
+    if (this.zo) return this.zo; const N = this.N, g = i => Math.abs(this.k[i % N]) < 1 / 700, Z = []; let a = 0; while (a < N && g(a)) a++; for (let i = a, an = -1; i <= a + N; i++) { const ja = i < a + N && g(i); if (ja && an < 0) an = i; if (!ja && an >= 0) { const l = (i - an) * this.ds; if (l > 220) Z.push([an * this.ds + 15, i * this.ds]); an = -1; } } return this.zo = Z.map(([p, q]) => p >= this.laenge ? [p - this.laenge, q - this.laenge] : [p, q]);
+  }
+  frei(s) { const L = this.laenge; for (const [a, b] of this.zonen) if (s >= a && s < b || s + L >= a && s + L < b) return true; return false; }
   /* Punkt auf der Strecke: Welt-Ort und Richtung zu s und n */
   punkt(s, n = 0) { const L = this.laenge, u = ((s % L) + L) % L / this.ds, i = Math.floor(u) % this.N, j = (i + 1) % this.N, f = u - Math.floor(u), m = A => A[i] + (A[j] - A[i]) * f; let tx = m(this.tx), tz = m(this.tz); const l = hyp(tx, tz); tx /= l; tz /= l; return { x: m(this.x) - tz * n, z: m(this.z) + tx * n, y: m(this.y) - n * tan(m(this.quer)), tx, tz, k: m(this.k), quer: m(this.quer), steigung: m(this.dy) }; }
 }
