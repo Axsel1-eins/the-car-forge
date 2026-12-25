@@ -33,12 +33,12 @@ export const VERGLEICH = {
 
 /* Der eigene Rennwagen, nach den Regeln von 2026: leichter, schmaler, viel mehr Strom, Flügel zum Flachstellen */
 export const ROHLING = {
-  name: 'Rohling 01', masse: 768, lf: 1.82, lr: 1.56, hs: 0.30, spurV: 1.62, spurH: 1.56,      // Mindestmasse mit Reifen und Radstand unter 3,40 m nach Regel, Aufteilung 46 : 54
+  name: 'Rohling 01', masse: 768, lf: 1.84, lr: 1.54, hs: 0.30, spurV: 1.62, spurH: 1.56,      // Mindestmasse mit Reifen und Radstand unter 3,40 m nach Regel, Aufteilung 45,6 : 54,4 (hinten sind 54 % vorgeschrieben)
   Ixx: 125, Iyy: 1040, Izz: 960, Ixy: 8,
   luft: { rho: 1.2, seite: 1.4, hoehe: 0.32 }, luftfeld: ROHLING_LUFT, last: ROHLING_LAST,      // Abtrieb und Widerstand rechnet luft.js aus der Form; nur die Seitenkraft ist eine Annahme
   rad: { RV: 0.3525, RH: 0.355, mV: 19, mH: 23, JV: 1.0, JH: 1.25, kt: 280000, ct: 700 },
-  reifenV: { Fz0: 3000, mux: 1.62, muy: 1.80, dmu: -5e-5, C: 1.5, E: -1, kappa: 0.1075, alpha: 0.153, kLast: -0.08, lx: 0.12, ly: 0.32, nachlauf: 0.035 },
-  reifenH: { Fz0: 3000, mux: 1.90, muy: 2.08, dmu: -5e-5, C: 1.5, E: -1, kappa: 0.1075, alpha: 0.141, kLast: -0.08, lx: 0.12, ly: 0.36, nachlauf: 0.035 },
+  reifenV: { Fz0: 3000, mux: 1.65, muy: 1.84, dmu: -5e-5, C: 1.5, E: -1, kappa: 0.1075, alpha: 0.153, kLast: -0.08, lx: 0.12, ly: 0.32, nachlauf: 0.035 },
+  reifenH: { Fz0: 3000, mux: 1.88, muy: 2.04, dmu: -5e-5, C: 1.5, E: -1, kappa: 0.1075, alpha: 0.141, kLast: -0.08, lx: 0.12, ly: 0.36, nachlauf: 0.035 },      // zusammen gleich viel Haftung wie der Vergleichswagen abzüglich 3 %, aber gleichmäßiger verteilt, damit Setup und Flügel die Balance verschieben können (Annahme)
   waermeV: WAERME_V, waermeH: WAERME_H,
   feder: { kV: 150000, kH: 130000, hubV: 220000, hubH: 170000, stabV: 65000, stabH: 70000, zugV: 18000, zugH: 16000, druckV: 13000, druckH: 12000, iV: 0.462, iH: 0.447 }, lenkerV: ENTWURF.lenkerV, lenkerH: ENTWURF.lenkerH,      // Federraten am Rad, gültig bei der Übersetzung iV und iH; Rollzentrum, Nickausgleich, Sturz und Spur folgen aus den Querlenkern
   boden: { vorn: 0.035, hinten: 0.055 }, lenkung: { max: 0.33 }, bremse: { max: 34000, vorn: 0.55, scheibe: 0.33 },

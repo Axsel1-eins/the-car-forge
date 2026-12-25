@@ -28,6 +28,7 @@ export class Strecke {
     for (let i = 0; i < N; i++) {                         // gleichmäßig alle etwa 1 m, der winzige Rest beim Schließen wird verteilt
       const u = i * ds / roh.h, j = Math.floor(u), f = u - j, a = i / N, m = q => q[j] + (q[j + 1] - q[j]) * f; this.x[i] = m(roh.x) - fx * a; this.z[i] = m(roh.z) - fz * a; const w = m(roh.w); this.tx[i] = cos(w); this.tz[i] = sin(w); this.k[i] = m(roh.k); this.quer[i] = m(roh.q); const b = m(roh.b) / 2; this.links[i] = this.rechts[i] = b;
     }
+    for (let r = 0; r < 3; r++) { const g = this.quer.slice(), w = Math.round(9 / ds); for (let i = 0; i < N; i++) { let q = 0; for (let j = -w; j <= w; j++) q += g[(i + j + N) % N]; this.quer[i] = q / (2 * w + 1); } }      // Querneigung ohne Knick: Ein plötzlicher Beginn hebelte das Auto bei Tempo aus
     this.hoehen(plan.hoehe || [[0, 0]]); this.rand(); this.grenzen(); this.ecken = roh.ecken.map(e => ({ ...e, s0: e.s0 / ds, s1: e.s1 / ds }));
   }
   /* Weg, Richtung und Krümmung aller Teile */
