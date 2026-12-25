@@ -12,13 +12,18 @@ export function ideallinie(S, rand = 1.15) {
 }
 
 export class Fahrer {
-  constructor(auto, linie, mut = 0.93) { this.auto = auto; this.linie = linie; this.mut = mut; this.e = eingabe(); this.planen(); }
+  constructor(auto, linie, mut = 0.93) { this.auto = auto; this.linie = linie; this.mut = mut; this.e = eingabe(); this.haft = this.alt = this.spuer(); this.planen(); }
+  /* Wie gut die Reifen gerade haften, die schwächere Achse zählt */
+  spuer() { const m = a => { const [p, q] = [this.auto.raeder[a], this.auto.raeder[a + 1]]; return (p.reifen.haft * p.grip + q.reifen.haft * q.grip) / 2; }; return Math.min(m(0), m(2)); }
+  /* Alle hundertstel Sekunden aufrufen: Ändert sich die Haftung merklich, gilt ein neuer Tempo-Plan */
+  fuehlen() { if (this.auto.raeder[0].boden.belag?.id > 0) return; this.haft += (this.spuer() - this.haft) * 0.004; if (Math.abs(this.haft - this.alt) > 0.003) { this.alt = this.haft; this.planen(); } }
   /* Wie schnell geht es an jeder Stelle? Erst die Kurven, dann rückwärts die Bremswege */
   planen() {
-    const { d } = this.auto, L = this.linie, M = L.M, c = 0.5 * d.luft.rho * (d.luft.caV + d.luft.caH) / d.masse, w = 0.5 * d.luft.rho * d.luft.cwA / d.masse, mu = v => (d.reifenV.muy * 0.905 - 0.0030 * v) * this.mut, v = this.v = new Float64Array(M); for (let j = 0; j < M; j++) { let u = 95; const k = Math.abs(L.k[j]); for (let r = 0; r < 12; r++) { const m = mu(u); u = k > m * c + 1e-4 ? Math.min(95, Math.sqrt(m * G / (k - m * c))) : 95; } v[j] = u; }
+    const { d } = this.auto, L = this.linie, M = L.M, c = 0.5 * d.luft.rho * (d.luft.caV + d.luft.caH) / d.masse, w = 0.5 * d.luft.rho * d.luft.cwA / d.masse, mu = v => (d.reifenV.muy * 0.905 - 0.0030 * v) * this.mut * this.alt, v = this.v ||= new Float64Array(M); for (let j = 0; j < M; j++) { let u = 95; const k = Math.abs(L.k[j]); for (let r = 0; r < 12; r++) { const m = mu(u); u = k > m * c + 1e-4 ? Math.min(95, Math.sqrt(m * G / (k - m * c))) : 95; } v[j] = u; }
     for (let r = 0; r < 2; r++) for (let j = M - 1; j >= 0; j--) { const z = v[(j + 1) % M], k = Math.abs(L.k[j]), alles = mu(z) * (G + c * z * z), quer = Math.min(1, z * z * k / alles), a = alles * 0.86 * Math.sqrt(Math.max(0.03, 1 - quer * quer)) + w * z * z; v[j] = Math.min(v[j], Math.sqrt(z * z + 2 * a * L.l[j])); }
   }
   lenken() {
+    this.fuehlen();
     const a = this.auto, L = this.linie, S = a.strecke, k = a.k, e = this.e, o = a.raeder[0].boden, s = o.s || 0, v = Math.max(3, a.vor), M = L.M, vor = 5 + v * 0.16, u = s / L.ds, bei = x => { const q = ((x % M) + M) % M, i = Math.floor(q), f = q - i, j = (i + 1) % M; return [L.X[i] + (L.X[j] - L.X[i]) * f, L.Z[i] + (L.Z[j] - L.Z[i]) * f]; }, [zx, zz] = bei(u + vor / L.ds), dx = zx - k.p[0], dz = zz - k.p[2], R = k.R, lx = dx * R[0] + dz * R[6], lz = dx * R[2] + dz * R[8], l = hyp(lx, lz), soll = 2 * (a.d.lf + a.d.lr) * lz / (l * l);
     const eta = Math.max(0, v - 8) * 0.0011, k1 = L.k[Math.floor(u + v * 0.06 / L.ds + 0.5) % M], ist = -k.w[1], will = v * 2 * lz / (l * l); let w = soll + eta * v * 2 * lz / (l * l) / 9.81 * 0.9 + (will - ist) * 0.045; e.lenk += klemm(klemm(w / a.d.lenkung.max, -1, 1) - e.lenk, -0.03, 0.03);
     const jetzt = this.v[Math.floor(u + 0.5) % M], gleich = this.v[Math.floor(u + v * 0.12 / L.ds + 1) % M], ziel = Math.min(jetzt, gleich), f = ziel - v; if (f < -0.3) { e.gas = 0; e.bremse += klemm(klemm(-f * 0.30, 0, 1) - e.bremse, -0.05, 0.05); } else { e.bremse = 0; e.gas += klemm(klemm(0.25 + f * 0.35, 0, 1) - e.gas, -0.08, 0.02); }

@@ -4,8 +4,8 @@
    s: Weg entlang der Mitte, n: Abstand von der Mitte, nach rechts positiv. */
 import { PI, sin, cos, tan, klemm, weich, streu, hyp } from './mathe.js';
 
-export const BELAG = {                                    // grip: Haftung gegenüber trockenem Asphalt, roll: Rollwiderstand als Anteil der Last
-  asphalt: { id: 0, grip: 1, roll: 0 }, randstein: { id: 1, grip: 0.92, roll: 0 }, wiese: { id: 2, grip: 0.4, roll: 0.09 }, kies: { id: 3, grip: 0.55, roll: 0.32 }
+export const BELAG = {                                    // grip: Haftung gegenüber trockenem Asphalt, roll: Rollwiderstand als Anteil der Last, rau: wie stark er am Gummi reibt
+  asphalt: { id: 0, grip: 1, roll: 0, rau: 1 }, randstein: { id: 1, grip: 0.92, roll: 0, rau: 1 }, wiese: { id: 2, grip: 0.4, roll: 0.09, rau: 0.25 }, kies: { id: 3, grip: 0.55, roll: 0.32, rau: 0.4 }
 };
 const RAND = 1.3;                                         // Breite der Randsteine
 
@@ -21,7 +21,7 @@ export class Ebene {
 
 export class Strecke {
   constructor(plan) {
-    this.name = plan.name; this.plan = plan; const teile = this.schliessen(plan.teile), roh = this.zeichnen(teile, 0.25);
+    this.name = plan.name; this.plan = plan; this.rauheit = plan.rauheit || 1; const teile = this.schliessen(plan.teile), roh = this.zeichnen(teile, 0.25);
     const N = this.N = Math.round(roh.L), ds = this.ds = roh.L / N; this.laenge = roh.L; const neu = () => new Float64Array(N);
     Object.assign(this, { x: neu(), z: neu(), y: neu(), dy: neu(), tx: neu(), tz: neu(), k: neu(), quer: neu(), links: neu(), rechts: neu(), wandL: neu(), wandR: neu(), kiesL: neu(), kiesR: neu(), steinL: neu(), steinR: neu() });
     const fx = roh.x[roh.n] - roh.x[0], fz = roh.z[roh.n] - roh.z[0]; this.fehler = hyp(fx, fz);
@@ -88,7 +88,7 @@ export class Strecke {
 
 /* Teststrecke „Werkskurs“: lange Gerade für Höchsttempo und Bremsen, Haarnadel, Schikane, schnelle Kurve, Steilkurve, Kuppe */
 export const WERKSKURS = {
-  name: 'Werkskurs', breite: 13,
+  name: 'Werkskurs', breite: 13, rauheit: 1.8,      // rauer Asphalt einer Teststrecke: Reifen nutzen sich schneller ab (Annahme)
   teile: [
     { l: '?' }, { r: 26, grad: 112, name: 'Amboss' }, { l: 182 }, { r: 80, grad: -32, name: 'Zange' }, { l: 237 }, { r: 105, grad: 80, name: 'Esse' }, { l: '?' },
     { r: 42, grad: -54, name: 'Hammer eins' }, { l: 14 }, { r: 42, grad: 68, name: 'Hammer zwei' }, { l: 345 }, { r: 230, grad: 47, name: 'Funkenflug' }, { l: 178 }, { r: 62, grad: 69, quer: 9, name: 'Schale' }, { l: 391 }, { r: 120, grad: -30, name: 'Feile' }, { l: 137 }, { r: 78, grad: 100, quer: 3, name: 'Abstich' }

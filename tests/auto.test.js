@@ -9,8 +9,8 @@ test('Reifenkurve: Höchstwert 1 genau bei Schlupf 1, danach Abfall auf den Glei
 });
 
 test('Reifen: Reibwert wie im Datensatz der TU München, fällt mit der Last, längs und quer teilen sich die Haftung', () => {
-  const r = new Reifen(VERGLEICH.reifenV), lauf = (Fz, kap, al, s = 1) => { r.leer(); for (let i = 0; i < s * 500; i++) r.schritt(DT, Fz, 50, -50 * al, 50 * (1 + kap), 1); return [r.Fx, r.Fy, r.rho]; }; nah(lauf(3000, 0, .10)[1] / 3000, 1.85, .01, 'quer'); nah(lauf(3000, .09, 0)[0] / 3000, 1.65, .01, 'längs'); assert.ok(lauf(6000, 0, .105)[1] / 6000 < 1.71 && lauf(6000, 0, .105)[1] / 6000 > 1.68);
-  const [x, y] = lauf(3000, .09, .10); assert.ok(x < 1.65 * 3000 * .75 && y < 1.85 * 3000 * .75, 'zusammen weniger als jeder für sich'); nah((x / 1.65 / 3000) ** 2 + (y / 1.85 / 3000) ** 2, r.f(Math.SQRT2) ** 2, .005, 'Kreis der Haftung, schon hinter der Spitze'); assert.equal(lauf(3000, 0, 0)[0], 0);
+  const r = new Reifen(VERGLEICH.reifenV), lauf = (Fz, kap, al, s = 1) => { r.leer(); for (let i = 0; i < s * 500; i++) r.schritt(DT, Fz, 50, -50 * al, 50 * (1 + kap), 1); return [r.Fx, r.Fy, r.rho]; }; nah(lauf(3000, 0, .153)[1] / 3000, 1.85, .01, 'quer'); nah(lauf(3000, .1075, 0)[0] / 3000, 1.65, .01, 'längs'); assert.ok(lauf(6000, 0, .141)[1] / 6000 < 1.71 && lauf(6000, 0, .141)[1] / 6000 > 1.68);
+  const [x, y] = lauf(3000, .1075, .153); assert.ok(x < 1.65 * 3000 * .75 && y < 1.85 * 3000 * .75, 'zusammen weniger als jeder für sich'); nah((x / 1.65 / 3000) ** 2 + (y / 1.85 / 3000) ** 2, r.f(Math.SQRT2) ** 2, .005, 'Kreis der Haftung, schon hinter der Spitze'); assert.equal(lauf(3000, 0, 0)[0], 0);
   r.leer(); let weg = 0, F = 0; while (F < .632 * 1.85 * 3000 * .3 && weg < 5) { r.schritt(DT, 3000, 20, -20 * .0135, 20, 1); F = r.Fy; weg += 20 * DT; } const ganz = (() => { for (let i = 0; i < 500; i++) r.schritt(DT, 3000, 20, -20 * .0135, 20, 1); return r.Fy; })(); r.leer(); weg = 0; while (r.Fy < .632 * ganz) { r.schritt(DT, 3000, 20, -20 * .0135, 20, 1); weg += 20 * DT; } nah(weg, VERGLEICH.reifenV.ly, .05, 'Einlauflänge');
 });
 

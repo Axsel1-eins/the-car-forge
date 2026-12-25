@@ -9,9 +9,10 @@ Ein Formel-Rennspiel im Browser mit echter Fahrphysik. Später baust du deine Fa
 - Ein Formelwagen auf dem Werkskurs, einer erfundenen Teststrecke mit 4,3 km
 - Fahrphysik mit 500 Schritten je Sekunde: Reifen mit Schlupf, Federung, Abtrieb, Verbrennungsmotor mit Hybrid, Differential, Bremsen
 - Tastatur, Controller mit Vibration, Lenkrad mit Pedalen, Touch und Neigen
+- Reifen mit Temperatur, Druck und Verschleiß, fünf Mischungen, dazu Gummi, der sich auf der Ideallinie sammelt
 - Fahrhilfen: Automatik, Schlupfregelung, Blockierschutz, Lenkhilfe, Ideallinie
 - Als App installierbar und nach dem ersten Laden ohne Internet spielbar
-- Messwerte beim Fahren, fünf Kameras, Motorsound, Rundenzeiten
+- Messwerte beim Fahren, fünf Kameras, Motorsound, Rundenzeiten mit Reifenzustand
 - Große Grafik mit WebGPU (sonst WebGL2): glänzender Lack, Schatten, Tribünen mit Zuschauern, Tag, Abend, Nacht und Regen
 - Vier Grafikstufen, das Spiel sucht die passende selbst; im Menü gibt es einen Grafik-Test mit Messwerten
 - „Fehler melden“ stellt alle nötigen Angaben als Text zum Kopieren zusammen

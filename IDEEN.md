@@ -3,6 +3,9 @@
 Wird erst eingebaut, wenn der Besitzer es sagt.
 
 - Reifenspuren und Gummi bleiben das ganze Wochenende auf der Strecke sichtbar
+- Bremsplatten: Blockiert ein Rad, wird der Reifen an einer Stelle flach und das Auto zittert
+- Heiße Bremsen wärmen die Felge und damit den Reifen
+- Reifen sammeln neben der Linie Gummikrümel auf und haften kurz schlechter
 - Boxencrew mit eigener Übung: schnellere Stopps durch Training
 - „Was wäre wenn“: dieselbe Runde mit zwei Teile-Versionen gleichzeitig als zwei Ghosts
 - Teile der Woche: eine gemeinsame Aufgabe für alle, zum Beispiel wenig Widerstand bei 400 kg Abtrieb

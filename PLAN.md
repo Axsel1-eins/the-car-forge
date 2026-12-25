@@ -1,6 +1,6 @@
 # Plan für „The Car Forge“
 
-Stand: 24.12.2026. Meilenstein 1 ist gebaut.
+Stand: 25.12.2026. Die Meilensteine 1 bis 3 sind gebaut, beim zweiten fehlt noch der Messwert vom Handy.
 
 ## 1. Was taugt vom vorhandenen Code?
 
@@ -67,7 +67,11 @@ Das Spiel bekommt ein eigenes Reglement, angelehnt an 2026. Es liegt als Datei v
 - **Fahrzeugdatensatz der TU München** (Rennwagen der vorigen Generation, [Quelle](https://raw.githubusercontent.com/TUMFTM/laptime-simulation/master/laptimesim/input/vehicles/F1_Shanghai.ini)): 733 kg, Schwerpunkt 0,335 m hoch, Widerstandsfläche 1,56 m², Abtriebsfläche 4,88 m², Reibwerte quer 1,85 vorn und 2,15 hinten bei 3000 N, sinkend mit der Last. Daraus folgen rechnerisch rund 13,9 kN Abtrieb bei 250 km/h, fast das Doppelte des Gewichts.
 - **Fahrleistungen:** 0 auf 100 km/h in etwa 2,6 s, 0 auf 200 km/h je nach Quelle 4,5 bis 5,5 s ([Übersicht](https://motorsportexplained.com/f1-accelerate-decelerate/)). Beim Bremsen rund 5 g in der Spitze und 3 g im Mittel ([Autosport](https://www.autosport.com/f1/news/explaining-the-magic-of-f1-brakes-5112205/5112205/)). Die Bremsen werden bis etwa 1200 °C heiß ([F1](https://www.formula1.com/en/latest/article/watch-the-drivers-rely-heavily-on-their-brakes-at-high-speed-monza-so-how-do.3SBdVFYO9vIr1XM9nLVs1S)).
 - **Formeln mit bekannter Lösung:** Energie- und Impulserhaltung, Kreisfahrt, Lastverlagerung, Eigenfrequenz der Federung, Auftrieb eines elliptischen Flügels, Durchbiegung eines Balkens.
-- **Noch offen:** Reifentemperaturen, Batteriegröße, Kraftstofffluss und Parc fermé. Diese Werte hole ich vor dem jeweiligen Meilenstein aus dem FIA-Text oder Fachquellen.
+- **Reifen, Wärme und Verschleiß:** Modell und Zahlen aus West und Limebeer, „Optimal tyre management for a high-performance race car“ ([Universität Pretoria](https://repository.up.ac.za/items/574ea0b5-6f6d-4b91-8859-a55942b1cf14)), dort an Messdaten eines Formel-1-Autos in Barcelona angepasst: Oberfläche 85 bis 155 °C, Karkasse um 127 °C, 5 mm Gummi, 2,9 bis 4,5 mm Abrieb in 15 Runden, volle Haftung zwischen 90 und 105 °C.
+- **Reifendruck:** Mindestdruck 25 psi vorne und 24 psi hinten, höchstens 70 °C aus der Heizdecke, 0,133 und 0,127 psi je Grad ([FIA, Barcelona 2026](https://www.fia.com/system/files/decision-document/2026_barcelona-catalunya_grand_prix_-_competition_notes_-_pirelli_preview_v2.pdf), [FIA, Großbritannien 2026](https://www.fia.com/system/files/decision-document/2026_british_grand_prix_-_competition_notes_-_pirelli_preview.pdf)).
+- **Mischungen:** Arbeitsbereiche nach [Pirelli 2019](https://press.pirelli.com/whats-new-with-pirellis-2019-formula-1-tyres/), Abstände 0,6 bis 1,0 s je Stufe nach [Autosport](https://www.autosport.com/f1/news/141684/pirelli-reveals-gap-between-2019-tyre-types).
+- **Gummi auf der Linie:** bis zu 2 s je Runde zwischen grüner und eingefahrener Strecke ([Nextgen-Auto](https://amp.nextgen-auto.com/en/formula-1/Track-evolution-in-Formula-1,31611.html)), rund 10 % mehr Haftung auf der Linie ([Motorsport](https://www.motorsport.com/f1/news/what-is-really-going-on-with-miamis-formula-1-track-surface/10466554/)).
+- **Noch offen:** Parc fermé. Den Wert hole ich vor dem Rennwochenende aus dem FIA-Text.
 
 ## 5. Meilensteine
 

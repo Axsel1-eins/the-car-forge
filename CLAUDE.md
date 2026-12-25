@@ -3,13 +3,14 @@
 Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte auf Deutsch, einfach formuliert.
 
 ## Stand
+- 25.12.2026: **Meilenstein 3 gebaut (0.3.0):** Reifen mit Temperatur in Schichten, Druck, Verschleiß, fünf Mischungen, Gummi auf der Linie, Seite „Reifen“, Rundenliste. 53 Tests.
 - 25.12.2026: **Meilenstein 2 gebaut (0.2.0):** große Grafik mit three.js, neues Auto, volle Umgebung, Tag, Abend, Nacht, nass und Regen (nur Aussehen), vier Stufen mit automatischer Wahl, Grafik-Test. 43 Tests. **Offen: Messwert vom Handy des Besitzers.**
 - 24.12.2026: **Meilenstein 1 fertig:** ein Auto auf dem Werkskurs, alle Eingabearten, Messwerte, einfacher Motorsound, Autopilot, Menüs, „Fehler melden“. 37 Tests, darunter 90 Unfälle und ein nachgebauter Tastaturfahrer.
 - Online: https://axsel1-eins.github.io/the-car-forge/ (öffentliches Repository, Rechte siehe unten, beides vom Besitzer freigegeben).
 
 ## Aufbau
-- `src/kern/`: Rechenkern ohne Browser. SI-Einheiten, Achsen am Auto x vorwärts, y oben, z rechts, fester Takt 1/500 s, nur eigene Rechenfunktionen aus `mathe.js` (Tests prüfen das). `daten.js` hält die Autos, Annahmen sind dort markiert.
-- `src/spiel/`: `spiel.js` Ablauf und Menüs, `grafik.js` große Grafik (three.js), `bild.js` einfacher WebGL2-Zeichner als Ersatz mit denselben Anschlüssen, `wagen.js` Auto und Lackierung, `umwelt.js` Bauten, Bäume, Zuschauer, `texturen.js` Oberflächen, `modelle.js` Strecke, Land und altes Auto, `eingabe.js`, `klang.js`, `messen.js`.
+- `src/kern/`: Rechenkern ohne Browser. SI-Einheiten, Achsen am Auto x vorwärts, y oben, z rechts, fester Takt 1/500 s, nur eigene Rechenfunktionen aus `mathe.js` (Tests prüfen das). `daten.js` hält Autos, Mischungen und Wärmewerte, Annahmen sind dort markiert. `gummi.js` ist der Zustand der Straße, er gehört zur Fahrt und steckt nicht in `auto.sichern()` (beim Rückspulen später mitdenken).
+- `src/spiel/`: `spiel.js` Ablauf und Menüs, `grafik.js` große Grafik (three.js), `bild.js` einfacher WebGL2-Zeichner als Ersatz mit denselben Anschlüssen, `wagen.js` Auto und Lackierung, `umwelt.js` Bauten, Bäume, Zuschauer, `texturen.js` Oberflächen, `modelle.js` Strecke, Land und altes Auto, `eingabe.js`, `klang.js`, `messen.js`, `reifenbox.js` (Anzeige, Auswahl, Rundenliste).
 - `lib/three/`: unveränderter Teil von three.js 0.188.0. Namen wie `three/webgpu` löst die Bausteinliste (importmap) in `index.html` auf.
 - Kein Bauschritt: ES-Module direkt aus `index.html`. Tests: `npm test`.
 - Zum Prüfen: `?stufe=0..3`, `?webgl`, `?alt` (einfacher Zeichner), `?zeit=nacht`, `?nass=2`, `?zeitlich` (zeitliches Hochrechnen); `forge.schau = [[Auge], [Ziel], Winkel]` stellt die Kamera frei, Maße am Auto.
@@ -31,6 +32,10 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - GitHub Pages kann keine eigenen Kopfzeilen senden, darum kein gemeinsamer Speicher zwischen Fäden.
 - Mauern haben einen Fangzaun ohne Höhengrenze. Beim Zurückfedern ist die Kraft viel kleiner, sonst gewann das Auto bei Unfällen Energie.
 - `sw.js`: mit Netz immer die neueste Fassung, ohne Netz die gespeicherte. Neue Dateien dort in die Liste eintragen (`tests/app.test.js` prüft das).
+- Reifen: Modell nach West und Limebeer (Quelle in `PLAN.md`). Körnen zählt nur, wenn der Reifen arbeitet, sonst nutzt er sich im Stand ab. Ohne Wärmedaten (`waermeV` fehlt, Vergleichswagen) oder mit `reifen.m = null` haftet er immer gleich.
+- Der Autopilot fährt unter dem Grenzbereich, seine Reifen bleiben kühler als im echten Rennen (70 bis 90 statt 100 Grad außen). Wer schärfer fährt, kommt ins Fenster.
+- Ändert sich das Fahrverhalten, in `spiel.js` `PHYSIK` erhöhen: Alte Bestzeiten werden dann gelöscht, und das Startmenü sagt es.
+- Kupplung: Drehen die Räder gegen den Gang, bremst sie. Vorher drehten sie bei Vollgas rückwärts bis ins Absurde und schleuderten das Auto aus dem Kies.
 - Lenkhilfe: hält das Rad rund um die echte Bewegungsrichtung der Vorderachse, höchstens beim besten Schräglauf.
 
 ## Reglement 2026 (FIA Abschnitt C, Ausgabe 17 vom 28.04.2026)
@@ -47,11 +52,11 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Parc fermé: am FIA-Text (Abschnitt B) prüfen, bevor das Rennwochenende gebaut wird.
 
 ## Bekannte Grenzen
-- Reifentemperatur, Verschleiß, Schäden und Wetter fehlen noch. Nässe und Regen ändern nur das Bild. Bremsglut ist geschätzt, nicht gerechnet. Nasse Straße spiegelt Himmel und Licht, aber noch keine Autos und Mauern. Reifenform und Dämpfer sind Annahmen.
+- Schäden und Wetter fehlen noch. Die Verteilung von Staub, Gummi und Krümeln, der Verschleiß je Mischung und die Wirkung des Drucks sind Annahmen. Bremsplatten und Bremswärme im Reifen fehlen. Nässe und Regen ändern nur das Bild. Bremsglut ist geschätzt, nicht gerechnet. Nasse Straße spiegelt Himmel und Licht, aber noch keine Autos und Mauern. Reifenform und Dämpfer sind Annahmen.
 - Auf echten Handys, Controllern und Lenkrädern noch nicht geprüft, nur mit nachgebauten Eingaben.
 - Offline und Installieren sind in Edge am PC geprüft, auf Handys noch nicht.
 - Browser nehmen bei zwei Grafikkarten oft die eingebaute. Messwerte in Full HD auf der eingebauten Radeon 780M: Mittel 7 ms, Schön 11 ms je Bild.
 
 ## Nächste Schritte
 1. Messwert vom Handy abwarten (Startmenü → Grafik-Test → Ergebnis kopieren), Stufen danach nachstellen.
-2. Danach Reifen (Temperatur, Verschleiß, Mischungen), Aerodynamik, Teile-Editor.
+2. Meilenstein 4: Aerodynamik (Rechenkern, Windkanal, Windschatten, aktive Flügel), danach Teile-Editor.
