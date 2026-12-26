@@ -24,7 +24,7 @@ Wird erst eingebaut, wenn der Besitzer es sagt.
 Der Besitzer am 25.12.2026: „wir machen alles und Kommentatoren kommen später“. Der Teile-Editor bleibt zuerst.
 
 - Rückspiegel (die Anzeige für Autos neben dir ist da)
-- Strecken rückwärts fahren
+- Strecken rückwärts fahren: gebaut mit 0.10.0
 - Fahrschule: Bremsen, Kurven, Windschatten Schritt für Schritt
 - Abzeichen und Statistiken
 - Karriere zu zweit am selben PC

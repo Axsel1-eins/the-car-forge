@@ -3,6 +3,7 @@
 Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte auf Deutsch, einfach formuliert.
 
 ## Stand
+- 26.12.2026: **Neue Strecken gebaut (0.10.0):** Kap Kupfer, Dünenkessel, Firnpass, Nachtviertel und Auwald, alle sechs auch rückwärts, jede mit eigener Landschaft, Wärme, Spritmenge und Bestzeit. Vier neue Herausforderungen.
 - 26.12.2026: **Meilenstein 10 gebaut (0.9.0):** Boxenfunk in zwei Sprachen (104 Ereignisse, 306 Fassungen), Fragen an die Box im Schnellmenü, Raumklang mit Gegnern, Publikum, Regen, Randsteinen und Echo. Runde 1 zählt jetzt ab dem Startsignal, die Seite vor dem Rennen zeigt schon Wetter und Reifen.
 - 26.12.2026: **Meilenstein 9 gebaut (0.8.0):** Wetter mit Wasser je Feld der Straße, Intermediates und Regenreifen, Regenradar, Taktik der Gegner bei Regen, Regen, Gischt und abtrocknende Linie im Bild (beide Zeichner), zehn Herausforderungen mit Medaillen.
 - 26.12.2026: **Meilenstein 7 und 8 gebaut (0.7.0):** Rennwochenende mit Training, Qualifying, Sprint und Rennen, bis zu 22 Autos mit gleicher Physik, Start, Boxenstopps, Flaggen, Safety Car, Strafen, Parc fermé, Zurückspulen, Ghost, zu zweit am geteilten Bildschirm, neue Ideallinie und Fahrhilfen. Wunsch des Besitzers dazu: „die Ideal Linie sollte noch besser gezeigt werden wie im echten Spiel“.
@@ -17,6 +18,7 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 
 ## Aufbau
 - `src/kern/`: Rechenkern ohne Browser. SI-Einheiten, Achsen am Auto x vorwärts, y oben, z rechts, fester Takt 1/500 s, nur eigene Rechenfunktionen aus `mathe.js` (Tests prüfen das). `daten.js` hält Autos, Mischungen und Wärmewerte, Annahmen sind dort markiert. `gummi.js` ist der Zustand der Straße, er gehört zur Fahrt und steckt nicht in `auto.sichern()` (beim Rückspulen später mitdenken).
+- Strecken: `kern/strecken.js` (Eckpunkte mit Radius, `ausEcken` macht daraus Teile, `umgekehrt` dreht um, `streckeVon('kap-r')` liefert die fertige Strecke), `spiel/gegenden.js` (wie die Landschaft aussieht: Farben, Bäume, Berge, Meer, Häuser), `spiel/streckenwahl.js` (Seite mit Karten). `kurs(id)` in `spiel.js` wechselt die Strecke und baut die Umgebung neu. Bestzeiten: Werkskurs ohne Zusatz, sonst `beste@kap-r`.
 - Aerodynamik im Kern: `form.js` (die Form als Zahlen, gilt für 3D-Modell und Rechnung), `wirbel.js` (Wirbelgitter und Quellkörper), `luft.js` (Grenzschicht, Unterboden, ganzes Auto, Kennfeld), `rohling-luft.js` (fertiges Kennfeld, neu mit `npm run luft`), `sog.js` (Spur und Windschatten).
 - Windkanal: `windkanal.js` (Seite und Halle), `kanal-rechner.js` (Messwerte, Druckfarben, Rauchfäden), `arbeiter.js` (läuft im Hintergrund). Einstellung liegt in `set.winkel`.
 - Reglement, Setup, Ingenieur im Kern: `regeln.js` (Maßkästen, Belastungstest, Achslast, Sturz, Kosten; `abnahme` liefert jeden Punkt mit Satz), `setup.js` (15 Regler, `einstellen` macht neue Fahrzeugdaten; `hs0` ist die Schwerpunkthöhe ohne Setup, fürs Zeichnen), `messfahrt.js` (Kreisfahrt, Bremsen, Beschleunigen, Wellen, geschätzte Rundenzeit), `ingenieur.js` (`Schreiber` schreibt beim Fahren mit, `befund` sind die Regeln, `wende` wendet Vorschläge an).
@@ -79,6 +81,8 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Trockenes Fahren ist mit 0.8.0 auf die letzte Stelle gleich geblieben, darum bleibt `PHYSIK` 7. Nasse Zeiten stehen getrennt (`besteNass`, `besteRegen`).
 - Wetter läuft in kurzen Rennen bis zu fünfmal schneller, damit sich etwas ändert.
 - Hallenlicht: zwei breite Flächen. Schmale Röhren gaben weiße Striche auf dem Lack.
+- Neue Strecke anlegen: vor der Linie 260 m gerade, danach mindestens 310 m für Startplätze und Boxengasse, Teile mindestens 75 m auseinander. `tests/strecken.test.js` und `tests/aussehen.test.js` prüfen alle Kurse in beiden Richtungen.
+- Ein Wochenende merkt sich seine Strecke (`woche.strecke`), eine Herausforderung auch. Danach kommt die gewählte (`set.strecke`) zurück.
 - Lenkhilfe: hält das Rad rund um die echte Bewegungsrichtung der Vorderachse, höchstens beim besten Schräglauf.
 
 ## Reglement 2026 (FIA Abschnitt C, Ausgabe 17 vom 28.04.2026)

@@ -21,7 +21,7 @@ export class Ebene {
 
 export class Strecke {
   constructor(plan) {
-    this.name = plan.name; this.plan = plan; this.rauheit = plan.rauheit || 1; const teile = this.schliessen(plan.teile), roh = this.zeichnen(teile, 0.25);
+    this.name = plan.name; this.plan = plan; this.runde = plan.runde || 69; this.rauheit = plan.rauheit || 1; const teile = this.teile = this.schliessen(plan.teile), roh = this.zeichnen(teile, 0.25);
     const N = this.N = Math.round(roh.L), ds = this.ds = roh.L / N; this.laenge = roh.L; const neu = () => new Float64Array(N);
     Object.assign(this, { x: neu(), z: neu(), y: neu(), dy: neu(), tx: neu(), tz: neu(), k: neu(), quer: neu(), links: neu(), rechts: neu(), wandL: neu(), wandR: neu(), kiesL: neu(), kiesR: neu(), steinL: neu(), steinR: neu() });
     const fx = roh.x[roh.n] - roh.x[0], fz = roh.z[roh.n] - roh.z[0]; this.fehler = hyp(fx, fz);
@@ -63,8 +63,8 @@ export class Strecke {
   }
   /* Kies außen vor schnellen Bremszonen, Mauern überall */
   grenzen() {
-    const { N, k } = this, weit = (i, a, b) => { let m = 0; for (let q = -a; q <= b; q += 4) { const v = k[(i + q + N) % N]; if (Math.abs(v) > Math.abs(m)) m = v; } return m; };
-    for (let i = 0; i < N; i++) { const m = weit(i, 70, 30), s = klemm(Math.abs(m) * 90, 0, 1), a = m > 0 ? 'L' : 'R', b = m > 0 ? 'R' : 'L'; this['wand' + a][i] = this.links[i] + 5 + 19 * s; this['wand' + b][i] = this.rechts[i] + 5 + 4 * s; this['kies' + a][i] = s > 0.25 ? this.links[i] + 4.5 : 99; this['kies' + b][i] = 99; }
+    const { N, k } = this, eng = this.plan.wand || 1, weit = (i, a, b) => { let m = 0; for (let q = -a; q <= b; q += 4) { const v = k[(i + q + N) % N]; if (Math.abs(v) > Math.abs(m)) m = v; } return m; };
+    for (let i = 0; i < N; i++) { const m = weit(i, 70, 30), s = klemm(Math.abs(m) * 90, 0, 1), a = m > 0 ? 'L' : 'R', b = m > 0 ? 'R' : 'L'; this['wand' + a][i] = this.links[i] + (5 + 19 * s) * eng; this['wand' + b][i] = this.rechts[i] + (5 + 4 * s) * eng; this['kies' + a][i] = s > 0.25 && eng === 1 ? this.links[i] + 4.5 : 99; this['kies' + b][i] = 99; }
     for (const f of [this.wandL, this.wandR]) for (let r = 0; r < 3; r++) { const g = f.slice(); for (let q = 0; q < N; q++) { let s = 0; for (let w = -12; w <= 12; w += 2) s += g[(q + w + N) % N]; f[q] = s / 13; } }
   }
   /* Boxengasse rechts neben der Startgeraden: gasse ist der Abstand ihrer Außenkante von der Mitte, 0 heißt keine Gasse, trenn 1 heißt Boxenmauer dazwischen.

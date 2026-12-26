@@ -10,5 +10,5 @@ export const fahrerZahl = TEAMS.length * 2;
 /* Fahrer i: 0 bist du, 1 dein Teamkollege, dann der Reihe nach die anderen Teams */
 export function fahrer(i, staerke = 60) { const T = TEAMS[i >> 1], f = T.fahrer[i & 1], [eigen, angriff, fehler, schonung, start] = STIL[PLATZ[i]]; return { i, name: f.name, kurz: f.kurz, nr: f.nr, team: i >> 1, farbe: T.haupt, zweit: T.zweit, art: { koennen: koennenAus(staerke, eigen), angriff, fehler, schonung, start } }; }
 export const fahrerfeld = (n, staerke) => Array.from({ length: n }, (_, i) => fahrer(i, staerke));
-/* Sprit für die Renndistanz mit etwas Reserve, gemessen: rund 1,07 kg je Runde, mit voller Leistung etwas mehr */
-export const spritFuer = (runden, einfuehrung = false) => Math.min(100, runden * 1.16 + (einfuehrung ? 1 : 0) + 1.2);
+/* Sprit für die Renndistanz mit etwas Reserve, gemessen auf dem Werkskurs: rund 1,07 kg je Runde, mit voller Leistung etwas mehr. je: Menge auf anderen Strecken */
+export const spritFuer = (runden, einfuehrung = false, je = 1.16) => Math.min(100, runden * je + (einfuehrung ? 1 : 0) + 1.2);

@@ -45,7 +45,7 @@ export const artVon = m => m > 4 ? m - 4 : 0;      // Reifenart zur Nummer in MI
 /* Wie nass wird die Linie in den nächsten n Runden? Schätzung aus dem Regenradar. versatz: um wie viele Sekunden sich jemand dabei irrt */
 export function aussicht(wetter, mittel, t, n, versatz = 0, runde = 72) { const A = []; let m = mittel; for (let i = 0; i < n; i++) { const z = gleichstand(wetter.regen(t + (i + .5) * runde + versatz)) * .9, h = wetter.eile; m = z > m ? m + (z - m) * Math.min(1, .45 * h) : z + (m - z) * exp(-.27 * h); A.push(m); } return A; }
 /* Das Wetter einer Sitzung. Rennleitung und Seite davor rechnen hiermit gleich, darum stimmt das Radar. Kurze Rennen: Zeitraffer bis fünffach */
-export function sitzungswetter({ lage, saat = 1, art = 'rennen', runden = 5, dauer = 300, einfuehrung = false, eile } = {}) { if (!lage || lage === 'trocken') return null; const d = art === 'rennen' ? runden * 74 + (einfuehrung ? 100 : 5) : dauer + 60; return new Wetter({ lage, saat, dauer: d, eile: eile ?? klemm(3000 / d, 1, 5) }); }
+export function sitzungswetter({ lage, saat = 1, art = 'rennen', runden = 5, runde = 69, dauer = 300, einfuehrung = false, eile } = {}) { if (!lage || lage === 'trocken') return null; const d = art === 'rennen' ? runden * (runde + 5) + (einfuehrung ? 100 : 5) : dauer + 60; return new Wetter({ lage, saat, dauer: d, eile: eile ?? klemm(3000 / d, 1, 5) }); }
 /* Luft und Asphalt in Grad: Wolken und Wasser kühlen beides ab. basis: trocken bei Sonne, o: wird beschrieben */
 export function klima(o, basis, wolken, mittel) { const x = mittel / (mittel + .05); o.luft = basis.luft - 5 * wolken; o.boden = basis.boden - Math.max(0, basis.boden - o.luft - 1) * Math.max(x, .45 * wolken); return o; }
 /* Worte für die Anzeige */
