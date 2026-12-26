@@ -3,6 +3,7 @@
 Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte auf Deutsch, einfach formuliert.
 
 ## Stand
+- 26.12.2026: **Meilenstein 7 und 8 gebaut (0.7.0):** Rennwochenende mit Training, Qualifying, Sprint und Rennen, bis zu 22 Autos mit gleicher Physik, Start, Boxenstopps, Flaggen, Safety Car, Strafen, Parc fermé, Zurückspulen, Ghost, zu zweit am geteilten Bildschirm, neue Ideallinie und Fahrhilfen. Wunsch des Besitzers dazu: „die Ideal Linie sollte noch besser gezeigt werden wie im echten Spiel“.
 - 25.12.2026: **Meilenstein 6 gebaut (0.6.0):** Reglement mit Abnahme und Budget in der Werkstatt, Setup mit sofortiger Messfahrt, Renningenieur, Plankenabrieb. Neuer Motorsound aus dem Nebenchat (Zylinder für Zylinder gerechnet). Physik geändert: Bremsen in Kurven, Automatik, Steilkurve ohne Knick. 98 Tests.
 - 25.12.2026: **Meilenstein 5 gebaut (0.5.0):** Werkstatt mit ziehbaren Punkten am 3D-Auto, Material, Prüfstand, Vorlagen, Garage, Datei und Link (`#auto=`), Anleitung; echte Querlenker; Teile brechen beim Fahren. 83 Tests.
 - 25.12.2026: **Meilenstein 4 gebaut (0.4.0):** Aerodynamik aus der Form, Klappen mit Freigabezonen, Windschatten mit Vorausfahrer, Windkanal mit Vergleich und Einbau ins Auto. 65 Tests.
@@ -18,6 +19,8 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Windkanal: `windkanal.js` (Seite und Halle), `kanal-rechner.js` (Messwerte, Druckfarben, Rauchfäden), `arbeiter.js` (läuft im Hintergrund). Einstellung liegt in `set.winkel`.
 - Reglement, Setup, Ingenieur im Kern: `regeln.js` (Maßkästen, Belastungstest, Achslast, Sturz, Kosten; `abnahme` liefert jeden Punkt mit Satz), `setup.js` (15 Regler, `einstellen` macht neue Fahrzeugdaten; `hs0` ist die Schwerpunkthöhe ohne Setup, fürs Zeichnen), `messfahrt.js` (Kreisfahrt, Bremsen, Beschleunigen, Wellen, geschätzte Rundenzeit), `ingenieur.js` (`Schreiber` schreibt beim Fahren mit, `befund` sind die Regeln, `wende` wendet Vorschläge an).
 - `boxencrew.js` sind die Seiten „Setup“ und „Renningenieur“, `crewhilfe.js` verbindet sie mit Auto und Kennfeld. Messfahrten laufen in bis zu vier Arbeitern (`messe` in `rechnen.js`) und werden gemerkt.
+- Rennen im Kern: `gegner.js` (Fahrer: denkt über Autos rundherum nach, bedient nur Lenkrad, Pedale und Schalter), `rennen.js` (Ablauf, Start, Flaggen, Safety Car, Strafen, Box, `sichern`/`laden` fürs Zurückspulen, `hochrechnen` für schnelle Ergebnisse), `stoss.js` (Autos gegeneinander), `feld.js` (Fahrer, Können, Sprit), `teams.js` (erfundene Teams), `wochenende.js` (Sitzungen, Reifensätze, Startplätze, Punkte, Programme).
+- Rennen im Spiel: `rennbetrieb.js` (Turm, Flaggen, Box, Spulen), `wochenendseite.js` (Einrichten, Garage, Ergebnis), `schnellmenue.js`, `fahrhilfen.js` (Ideallinie, Kurvenschild, Bremshilfe), `geist.js` (Ghost), `zuzweit.js` (zwei Spieler: zweimal je Bild zeichnen und auf `#blatt` kopieren), `sicherheitsauto.js`, `boxenhaus.js`. Alle bekommen dieselbe Verbindung `H` aus `verbindung()` in `spiel.js`. Der Stand des Wochenendes liegt in `stand.woche`.
 - Eigene Teile im Kern: `lenker.js` (Querlenker räumlich, Tabelle für die Fahrt), `teile.js` (Material, Gewicht, Festigkeit, Kosten, `wagenDaten` macht aus einem Entwurf ein fahrbares Auto), `entwurf.js` (Grenzen, Prüfung, Unterschied zum Grundauto, Vorlagen).
 - Werkstatt: `werkstatt.js` (Seite), `halle.js` (gemeinsame Halle und Kamera mit dem Windkanal), `rechnen.js` (Kennfeld auf mehreren Fäden), `bausteine.js` (Regler, Knöpfe). Das eingebaute Auto liegt in `stand.bau` ({ basis, n, d, feld, last }), der angefangene Entwurf in `stand.werk`, die Garage in `stand.garage`.
 - `src/spiel/`: `spiel.js` Ablauf und Menüs, `grafik.js` große Grafik (three.js), `bild.js` einfacher WebGL2-Zeichner als Ersatz mit denselben Anschlüssen, `wagen.js` Auto und Lackierung, `umwelt.js` Bauten, Bäume, Zuschauer, `texturen.js` Oberflächen, `modelle.js` Strecke, Land und altes Auto, `eingabe.js`, `klang.js`, `messen.js`, `reifenbox.js` (Anzeige, Auswahl, Rundenliste).
@@ -59,6 +62,11 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Reifenhaftung vorne 1,84 und hinten 2,04 (seitlich), damit das Setup die Balance wirklich verschieben kann. 1,86/2,00 war zu nervös.
 - Automatik schaltet nach dem Tempo des Autos, nicht nach blockierten Hinterrädern. Der Test `eingabe.test.js` fährt vier Fahrweisen mit der Tastatur, keine darf sich drehen.
 - Geht beim Aufbauen der großen Grafik etwas schief, übernimmt jetzt immer der einfache Zeichner.
+- Autos fern der Kamera sind ein einfaches Modell (`Wagen.fernwagen`), wie viele nah gezeichnet werden, bestimmt `nahZahl` je Stufe.
+- Zurückspulen: Der Zustand der Räder am Boden gehört in `rennen.sichern()`, sonst rechnet der Windschatten im ersten Schritt mit Lücken.
+- Nach dem Boxenstopp fährt der Autopilot weiter, bis der Spieler lenkt, Gas gibt oder bremst (`uebergabe`).
+- Kaputter Frontflügel: Der Computerfahrer fährt dann bis zu 20 % langsamer, sonst rutscht er in die Boxenmauer. Gebrochene Aufhängung: Aufgabe in der Box. Steht ein Auto schief am Platz, rückt es die Mannschaft gerade.
+- Zu zweit: Spieler 2 ist Fahrer 2 im Feld und fährt das Auto von Spieler 1 in den Farben des eigenen Teams. Kein Zurückspulen, keine Einführungsrunde, zählt nicht für die Statistik.
 - Hallenlicht: zwei breite Flächen. Schmale Röhren gaben weiße Striche auf dem Lack.
 - Lenkhilfe: hält das Rad rund um die echte Bewegungsrichtung der Vorderachse, höchstens beim besten Schräglauf.
 
@@ -73,13 +81,14 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Nach jedem Meilenstein berichten: was geht, was angenähert ist, was fehlt, was auszuprobieren ist.
 
 ## Offene Fragen
-- Parc fermé: am FIA-Text (Abschnitt B) prüfen, bevor das Rennwochenende gebaut wird.
+- Punktetabelle am FIA-Text nachlesen.
 
 ## Bekannte Grenzen
-- Aerodynamik: Luftwiderstand von Rädern, Rumpf, Kühlung und Lenkern sind Annahmen, die Seitenkraft auch. Hinter Rädern und Auto fehlt im Rauch die verwirbelte Luft. Der Vorausfahrer hat noch keinen Zusammenstoß, man fährt durch ihn hindurch.
+- Aerodynamik: Luftwiderstand von Rädern, Rumpf, Kühlung und Lenkern sind Annahmen, die Seitenkraft auch. Hinter Rädern und Auto fehlt im Rauch die verwirbelte Luft. Der Vorausfahrer in der Testfahrt hat keinen Zusammenstoß, man fährt durch ihn hindurch.
 - Reglement: Belastungstest hinten, Höhe des Diffusors und das Kostenlimit von 140 000 € sind eigene Regeln (Annahme). Plankenabrieb ist geschätzt.
 - Geschätzte Rundenzeit ist die einer perfekten Fahrt, nur der Unterschied zählt. Beim Vergleich zweier Mischungen nimmt sie warme Reifen an.
 - Teile: Preise, Ermüdung und die Stoßgrenzen sind Annahmen. Der Rumpf lässt sich nicht formen. Verbiegung wirkt nicht auf die Luft zurück. Abgerissene Flügel sind nur Bild, man fährt durch sie hindurch.
+- Rennen: Start aus der Boxengasse ist ersetzt durch den letzten Startplatz. Beide Fahrer eines Teams sehen gleich aus. Gegner haben noch keinen eigenen Motorsound. Überrundete dürfen hinter dem Safety Car nicht zurückrunden.
 - Wetter fehlt noch. Die Verteilung von Staub, Gummi und Krümeln, der Verschleiß je Mischung und die Wirkung des Drucks sind Annahmen. Bremsplatten und Bremswärme im Reifen fehlen. Nässe und Regen ändern nur das Bild. Bremsglut ist geschätzt, nicht gerechnet. Nasse Straße spiegelt Himmel und Licht, aber noch keine Autos und Mauern. Reifenform und Dämpfer sind Annahmen.
 - Auf echten Handys, Controllern und Lenkrädern noch nicht geprüft, nur mit nachgebauten Eingaben.
 - Offline und Installieren sind in Edge am PC geprüft, auf Handys noch nicht.
@@ -87,4 +96,4 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 
 ## Nächste Schritte
 1. Messwert vom Handy abwarten (Einstellungen → Grafik-Test → Ergebnis kopieren), Stufen danach nachstellen.
-2. Meilenstein 7 (Rennbetrieb), danach 8 bis 12 nach `PLAN.md`.
+2. Meilenstein 9 (Wetter, Szenarien), danach 10 bis 12 nach `PLAN.md`.

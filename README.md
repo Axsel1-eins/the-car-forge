@@ -17,7 +17,11 @@ Ein Formel-Rennspiel im Browser mit echter Fahrphysik. Du baust deine Fahrzeugte
 - Windkanal: Flügel einstellen, Rauch und Druck ansehen, zwei Versionen vergleichen, ins Auto übernehmen
 - Tastatur, Controller mit Vibration, Lenkrad mit Pedalen, Touch und Neigen
 - Reifen mit Temperatur, Druck und Verschleiß, fünf Mischungen, dazu Gummi, der sich auf der Ideallinie sammelt
-- Fahrhilfen: Automatik, Schlupfregelung, Blockierschutz, Lenkhilfe, Ideallinie
+- Rennen gegen bis zu 21 Gegner, die im gleichen Auto mit der gleichen Physik sitzen, mit einstellbarer Stärke und eigenem Fahrstil
+- Ganzes Wochenende oder nur das Rennen: Training mit Programmen, Qualifying in drei Teilen, Sprint, Startampel, Boxenstopps, Flaggen, Safety Car, Strafen, Parc fermé
+- Zurückspulen nach Fehlern, Zeitfahren gegen die eigene beste Runde als Ghost
+- Zu zweit am geteilten Bildschirm, mit einer Tastatur oder Controllern
+- Fahrhilfen: Ideallinie, die Tempo und Bremspunkt anzeigt, Kurvenschild, Bremshilfe, Gangempfehlung, Automatik, Schlupfregelung, Blockierschutz, Lenkhilfe
 - Als App installierbar und nach dem ersten Laden ohne Internet spielbar
 - Messwerte beim Fahren, fünf Kameras, Motorsound, Rundenzeiten mit Reifenzustand
 - Große Grafik mit WebGPU (sonst WebGL2): glänzender Lack, Schatten, Tribünen mit Zuschauern, Tag, Abend, Nacht und Regen

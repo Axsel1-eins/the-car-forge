@@ -16,20 +16,17 @@ Wird erst eingebaut, wenn der Besitzer es sagt.
 - Reihenfolge als Vorschlag, noch nicht bestätigt: erst der Formelwagen, dann Supercars und normale Autos, dann Rallye
 
 - Strecken-Editor: Strecken aus Geraden, Kurven und Höhen selbst bauen und teilen
-- Mods als reine Daten: Autos, Motoren und Strecken als Werte austauschen, ohne fremden Programmcode
+- Mods (Wunsch des Besitzers): eigene Modelle und Strecken importieren. Vorschlag: nur reine Daten ohne fremden Programmcode, beim Import geprüft
 - Eigener Motor in der Werkstatt: Zylinder, Zündfolge und Turbo ändern Leistung und Klang (`klang.js` rechnet den Klang schon aus dem Bau)
 
 ## Zugesagt: kommt alles, Reihenfolge noch offen
 
 Der Besitzer am 25.12.2026: „wir machen alles und Kommentatoren kommen später“. Der Teile-Editor bleibt zuerst.
 
-- Technische Defekte im Rennen, etwa an Getriebe oder Hybrid (nach dem Teileverschleiß)
-- Rückspiegel und Anzeige, wo Gegner neben dir sind
-- Schnellmenü beim Fahren: Bremsbalance, Differential, Energie
+- Rückspiegel (die Anzeige für Autos neben dir ist da)
 - Strecken rückwärts fahren
 - Fahrschule: Bremsen, Kurven, Windschatten Schritt für Schritt
 - Abzeichen und Statistiken
-- Gegner passen sich dem Können an, nur als offene Einstellung vor dem Rennen
 - Karriere zu zweit am selben PC
 - Fabrik ausbauen: besserer Windkanal, schnellere Fertigung
 - Nachwuchsklasse mit einfacheren Autos
@@ -39,6 +36,8 @@ Der Besitzer am 25.12.2026: „wir machen alles und Kommentatoren kommen später
 - VR-Brille
 - Weltweite Bestenlisten, Ligen und Online-Events: brauchen einen externen Dienst, vorher mit dem Besitzer absprechen
 - Später: eigene Kommentatoren mit erfundenen Namen, keine Stimmen echter Personen
+
+Schon eingebaut: technische Defekte, Anzeige für Autos neben dir, Schnellmenü beim Fahren, Gegner nach Können.
 
 ## Wohin es gehen soll (Worte des Besitzers)
 
