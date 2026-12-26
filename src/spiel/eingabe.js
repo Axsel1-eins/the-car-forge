@@ -1,10 +1,10 @@
 /* Eingabe: Tastatur, Controller, Lenkrad mit Pedalen, Touch-Tasten und Neigen. Alles endet als dieselben sechs Werte.
    Belegung, Totzone und Empfindlichkeit lassen sich ändern und werden gespeichert. */
 const { min, max, abs, sign } = Math, klemm = (v, a, b) => v < a ? a : v > b ? b : v;
-export const TATEN = { links: 'Lenken links', rechts: 'Lenken rechts', gas: 'Gas', bremse: 'Bremse', hoch: 'Gang hoch', runter: 'Gang runter', ueberholen: 'Überholhilfe', flach: 'Flügel flach', kamera: 'Kamera wechseln', zurueck: 'Auf die Strecke setzen', telemetrie: 'Messwerte', pause: 'Pause' };
+export const TATEN = { links: 'Lenken links', rechts: 'Lenken rechts', gas: 'Gas', bremse: 'Bremse', hoch: 'Gang hoch', runter: 'Gang runter', ueberholen: 'Überholhilfe', flach: 'Flügel flach', kamera: 'Kamera wechseln', zurueck: 'Auf die Strecke setzen', telemetrie: 'Messwerte', pause: 'Pause', box: 'Boxenstopp anfordern', spulen: 'Zurückspulen', kupplung: 'Kupplung beim Start', mAuf: 'Schnellmenü: hoch', mAb: 'Schnellmenü: runter', mLinks: 'Schnellmenü: weniger', mRechts: 'Schnellmenü: mehr' };
 export const VORGABE = {
-  tasten: { links: ['ArrowLeft', 'KeyA'], rechts: ['ArrowRight', 'KeyD'], gas: ['ArrowUp', 'KeyW'], bremse: ['ArrowDown', 'KeyS'], hoch: ['KeyE'], runter: ['KeyQ'], ueberholen: ['ShiftLeft'], flach: ['Space'], kamera: ['KeyC'], zurueck: ['KeyR'], telemetrie: ['KeyT'], pause: ['Escape', 'KeyP'] },
-  knoepfe: { gas: 7, bremse: 6, hoch: 0, runter: 2, ueberholen: 5, flach: 4, kamera: 3, zurueck: 8, telemetrie: 12, pause: 9 },
+  tasten: { links: ['ArrowLeft', 'KeyA'], rechts: ['ArrowRight', 'KeyD'], gas: ['ArrowUp', 'KeyW'], bremse: ['ArrowDown', 'KeyS'], hoch: ['KeyE'], runter: ['KeyQ'], ueberholen: ['ShiftLeft'], flach: ['Space'], kamera: ['KeyC'], zurueck: ['KeyR'], telemetrie: ['KeyT'], pause: ['Escape', 'KeyP'], box: ['KeyB'], spulen: ['Backspace'], kupplung: ['KeyF'], mAuf: ['KeyI'], mAb: ['KeyK'], mLinks: ['KeyJ'], mRechts: ['KeyL'] },
+  knoepfe: { gas: 7, bremse: 6, hoch: 0, runter: 2, ueberholen: 5, flach: 4, kamera: 3, zurueck: 8, telemetrie: 10, pause: 9, kupplung: 1, spulen: 11, mAuf: 12, mAb: 13, mLinks: 14, mRechts: 15 },
   rad: null, tot: 0.06, kurve: 1.6, stark: 1, neigen: false, neigung: 28, vibration: 1, lenkhilfe: true
 };
 export class Eingabe {
@@ -27,7 +27,7 @@ export class Eingabe {
     if (this.art === 'tastatur') { zl = (taste('rechts') ? 1 : 0) - (taste('links') ? 1 : 0); zg = taste('gas') ? 1 : 0; zb = taste('bremse') ? 1 : 0; } if (this.art === 'touch') { const f = this.finger; zg = f.gas; zb = f.bremse; zl = s.neigen && this.neig !== null ? this.formen(klemm((this.neig - (this.null0 || 0)) / s.neigung, -1, 1)) : f.lenk; }
     const H = s.lenkhilfe && this.art !== 'lenkrad' ? this.hilfe(zl, auto) : null, grenze = H ? H.breit : 1; if (H) zl = H.lenk;
     if (direkt) { this.lenk = zl; this.gas = zg; this.bremse = zb; } else { const t = this.art === 'tastatur' || this.art === 'touch' && !s.neigen, heim = zl === 0 || sign(zl) !== sign(this.lenk), r = (t ? heim ? 3.6 : 2.1 : 7) * dt * max(.35, grenze + .15); this.lenk += klemm(zl - this.lenk, -r, r); this.gas += klemm(zg - this.gas, -9 * dt, (t ? 4.5 : 20) * dt); this.bremse += klemm(zb - this.bremse, -12 * dt, (t ? 6 : 20) * dt); }
-    const q = x => Math.round(x * 4096) / 4096; return { lenk: q(this.lenk), gas: q(this.gas), bremse: q(this.bremse), flach: taste('flach') || this.halten('flach'), ueberholen: taste('ueberholen') || this.halten('ueberholen') };      // grob gerundet, damit sich jede Fahrt exakt wiederholen lässt
+    const q = x => Math.round(x * 4096) / 4096; return { lenk: q(this.lenk), gas: q(this.gas), bremse: q(this.bremse), flach: taste('flach') || this.halten('flach'), ueberholen: taste('ueberholen') || this.halten('ueberholen'), kupplung: taste('kupplung') || this.halten('kupplung') };      // grob gerundet, damit sich jede Fahrt exakt wiederholen lässt
   }
   /* Lenkhilfe: Der Vorderreifen greift am besten bei einem bestimmten Winkel zwischen Rad und Fahrtrichtung. Weiter einschlagen bringt nichts, also
      hält sie das Rad in diesem Bereich rund um die Richtung, in die sich die Vorderachse wirklich bewegt. Rutscht das Heck, lenkt sie sanft gegen */
