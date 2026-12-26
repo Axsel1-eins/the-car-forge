@@ -1,7 +1,7 @@
 /* Ein Rennwochenende: welche Sitzungen es gibt, wer weiterkommt, Startaufstellung mit Strafen, Reifensätze, gesperrtes Setup, Punkte.
    Der ganze Stand ist ein einfaches Objekt, damit er sich speichern und später weiterspielen lässt.
    Regeln nach dem Sportlichen Reglement der FIA 2026 (Abschnitt B, Ausgabe 07). Verkürzte Zeiten sind unsere Zugabe. */
-import { klemm, zufall } from './mathe.js'; import { PUNKTE, PUNKTE_SPRINT } from './rennen.js';
+import { klemm, zufall } from './mathe.js'; import { PUNKTE, PUNKTE_SPRINT } from './rennen.js'; import { sitzungswetter } from './wetter.js';
 export const FORMATE = {
   schnell: { name: 'Nur Rennen', text: 'Sofort in die Startaufstellung', plan: ['rennen'] },
   kurz: { name: 'Kurzes Wochenende', text: 'Ein Qualifying, dann das Rennen', plan: ['q', 'rennen'] },
@@ -13,11 +13,15 @@ const NAMEN = { t1: 'Training 1', t2: 'Training 2', t3: 'Training 3', q: 'Qualif
 const DAUER = { t1: [60, 8], t2: [60, 8], t3: [60, 8], q: [12, 6], q1: [18, 5], q2: [15, 4], q3: [13, 4], s1: [12, 4], s2: [10, 4], s3: [8, 3.5] };
 /* Wie viele scheiden je Teil aus? 22 Autos: 6 und 6, 20: 5 und 5 */
 export const raus = n => n > 12 ? Math.round((n - 10) / 2) : Math.max(1, Math.round(n * .3));
-export const SAETZE = { normal: { 3: 8, 2: 3, 1: 2 }, sprint: { 3: 6, 2: 4, 1: 2 }, kurz: { 3: 3, 2: 2, 1: 1 }, schnell: { 3: 1, 2: 1, 1: 1 } };      // Mischung: Zahl der Sätze. 13 (Sprint: 12) laut Reglement, die Aufteilung ist eine Annahme
+export const SAETZE = { normal: { 3: 8, 2: 3, 1: 2 }, sprint: { 3: 6, 2: 4, 1: 2 }, kurz: { 3: 3, 2: 2, 1: 1 }, schnell: { 3: 1, 2: 1, 1: 1 } }, NASSE = { 5: 5, 6: 2 };      // Mischung: Zahl der Sätze. 13 (Sprint: 12) laut Reglement, die Aufteilung ist eine Annahme. NASSE: fünf Sätze Intermediates und zwei Sätze Regenreifen
 
 /* fahrer: [{ i, koennen }], 0 ist der Spieler */
-export function neuesWochenende(o) { const f = FORMATE[o.format] ? o.format : 'kurz'; return { v: 1, format: f, voll: !!o.voll, runden: o.runden || 5, saat: o.saat ?? 1, n: o.n, sitzungen: FORMATE[f].plan.map(k => ({ k, name: NAMEN[k], art: k[0] === 't' ? 'training' : k === 'sprint' || k === 'rennen' ? 'rennen' : 'quali', dauer: DAUER[k] ? DAUER[k][o.voll ? 0 : 1] * 60 : 0, runden: k === 'rennen' ? o.runden || 5 : k === 'sprint' ? Math.max(3, Math.round((o.runden || 5) / 3)) : 0, fertig: null })), jetzt: 0, saetze: Object.entries(SAETZE[f]).flatMap(([m, z]) => Array.from({ length: z }, (_, i) => ({ id: m + '-' + i, m: +m, ab: 0, runden: 0 }))).sort((a, b) => a.m - b.m), strafen: {}, gitter: null, gitterSprint: null, programme: {}, punkte: 0, gesperrt: false }; }
+export function neuesWochenende(o) { const f = FORMATE[o.format] ? o.format : 'kurz'; return { v: 1, format: f, voll: !!o.voll, runden: o.runden || 5, saat: o.saat ?? 1, wetter: o.wetter || 'trocken', n: o.n, sitzungen: FORMATE[f].plan.map(k => ({ k, name: NAMEN[k], art: k[0] === 't' ? 'training' : k === 'sprint' || k === 'rennen' ? 'rennen' : 'quali', dauer: DAUER[k] ? DAUER[k][o.voll ? 0 : 1] * 60 : 0, runden: k === 'rennen' ? o.runden || 5 : k === 'sprint' ? Math.max(3, Math.round((o.runden || 5) / 3)) : 0, fertig: null })), jetzt: 0, saetze: Object.entries({ ...SAETZE[f], ...(o.wetter && o.wetter !== 'trocken' ? NASSE : {}) }).flatMap(([m, z]) => Array.from({ length: z }, (_, i) => ({ id: m + '-' + i, m: +m, ab: 0, runden: 0 }))).sort((a, b) => a.m - b.m), strafen: {}, gitter: null, gitterSprint: null, programme: {}, punkte: 0, gesperrt: false }; }
 export const sitzung = w => w.sitzungen[w.jetzt] || null;
+/* Das Wetter der laufenden Sitzung, genau so, wie es die Rennleitung rechnen wird. null heißt trocken */
+export const saatDer = w => w.saat * 7 + w.jetzt, wetterDer = (w, einf = false) => { const s = sitzung(w); return s ? sitzungswetter({ lage: w.wetter, saat: saatDer(w), art: s.art, runden: s.runden, dauer: s.dauer, einfuehrung: einf && s.k === 'rennen' }) : null; };
+/* Welche Reifenart passt zum Start? mm: Regen am Anfang in mm/h */
+export const artZumStart = mm => mm < .4 ? 0 : mm < 12 ? 1 : 2;
 /* Wer fährt in dieser Sitzung mit? */
 export function dabei(w) { const s = sitzung(w), alle = Array.from({ length: w.n }, (_, i) => i); if (!s || !/[qs][23]/.test(s.k)) return alle; const vor = w.sitzungen[w.jetzt - 1].fertig; return vor ? vor.folge.slice(0, vor.folge.length - raus(w.n)) : alle; }
 /* Parc fermé: Vom ersten Verlassen der Box im (Sprint-)Qualifying bis zum Start des dazugehörigen Rennens ist das Setup gesperrt. Nur die Klappe am Frontflügel und die Reifen bleiben frei */

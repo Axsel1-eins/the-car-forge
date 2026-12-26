@@ -1,7 +1,7 @@
 /* Alles, was man von den Reifen sieht: die Anzeige beim Fahren, die Seite „Reifen“ und die Liste der Runden. Gerechnet wird in kern/reifen.js. */
 import { MISCHUNGEN } from '../kern/daten.js';
 const $ = s => document.querySelector(s), { min, max, round, abs } = Math, komma = (v, n = 1) => v.toFixed(n).replace('.', ',');
-export const TEXTE = ['Hält am längsten, braucht aber viel Hitze. Für sehr lange Fahrten.', 'Hält lange, haftet dafür weniger.', 'Der Mittelweg: recht schnell und lange gut.', 'Schnell und bald warm. Passt für die meisten Fahrten.', 'Am schnellsten, aber auch am schnellsten abgefahren. Für einzelne schnelle Runden.'];
+export const TEXTE = ['Hält am längsten, braucht aber viel Hitze. Für sehr lange Fahrten.', 'Hält lange, haftet dafür weniger.', 'Der Mittelweg: recht schnell und lange gut.', 'Schnell und bald warm. Passt für die meisten Fahrten.', 'Am schnellsten, aber auch am schnellsten abgefahren. Für einzelne schnelle Runden.', 'Für feuchte bis nasse Straße. Auf trockener Straße überhitzt er und ist schnell hin.', 'Für viel Wasser. Er drängt am meisten weg, ist aber langsam, sobald es abtrocknet.'];
 export const GRAD = { tag: { luft: 25, boden: 35 }, abend: { luft: 20, boden: 26 }, nacht: { luft: 16, boden: 18 } };      // Luft und Asphalt in °C
 const ORTE = ['Vorne links', 'Vorne rechts', 'Hinten links', 'Hinten rechts'], FARBEN = [[-1, [64, 140, 255]], [-.25, [70, 190, 190]], [0, [55, 208, 122]], [.35, [255, 195, 61]], [1, [255, 62, 48]]];
 /* Farbe zu warm oder kalt: Blau zu kalt, Grün richtig, Gelb bis Rot zu heiß */

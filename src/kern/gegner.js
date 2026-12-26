@@ -19,11 +19,11 @@ export const FAHRART = { koennen: .8, angriff: .5, fehler: .3, schonung: .5, sta
 export const mutAus = koennen => .80 + .17 * koennen;
 export class Renner extends Fahrer {
   constructor(auto, linie, art = {}, saat = 1) {
-    super(auto, linie, mutAus(art.koennen ?? FAHRART.koennen)); this.art = { ...FAHRART, ...art }; this.R = zufall(saat); this.aus = aussenspuren(auto.strecke, linie); this.seiten(); this.spur = 0; this.anteil = 0; this.nMin = -99; this.nMax = 99; this.ziel = null; this.plan2 = 'linie'; this.vMax = 99; this.takt = 0; this.eigen = (this.R() - .5) * .5; this.patzer = null; this.patzerBei = 0; this.verteidigt = -1; this.fest = 0; this.rueck = 0; this.ruhig = 1; this.bahn = null; this.halt = null; this.haltN = 0; this.darf = false; this.faktor = 1; this.grenze = 99; this.sSpur = 0; this.sAnteil = 0; this.wegBox = s => auto.strecke.boxenlinie(s, this.halt); this.wegPlatz = s => { const l = this.linieQ((s < 0 ? s + auto.strecke.laenge : s) / this.linie.ds); return l + (this.haltN - l) * weich((s - this.halt + 75) / 55); }; this.folgt = 0; this.boost = false; this.n0 = 0; this.vers = 0; this.versV = 0;
+    super(auto, linie, mutAus(art.koennen ?? FAHRART.koennen)); this.art = { ...FAHRART, ...art }; this.R = zufall(saat); this.aus = aussenspuren(auto.strecke, linie); this.seiten(); this.spur = 0; this.anteil = 0; this.nMin = -99; this.nMax = 99; this.ziel = null; this.plan2 = 'linie'; this.vMax = 99; this.takt = 0; this.eigen = (this.R() - .5) * .5; this.patzer = null; this.patzerBei = 0; this.verteidigt = -1; this.fest = 0; this.rueck = 0; this.ruhig = 1; this.bahn = null; this.halt = null; this.haltN = 0; this.darf = false; this.faktor = 1; this.grenze = 99; this.sSpur = 0; this.sAnteil = 0; this.haltQ = null; this.wegBox = s => auto.strecke.boxenlinie(s, this.halt === null ? null : this.haltQ ?? this.halt); this.wegPlatz = s => { const l = this.linieQ((s < 0 ? s + auto.strecke.laenge : s) / this.linie.ds); return l + (this.haltN - l) * weich((s - this.halt + 75) / 55); }; this.folgt = 0; this.boost = false; this.n0 = 0; this.vers = 0; this.versV = 0;
   }
   seiten() { this.vL = this.plan(this.aus.links, this.vL); this.vR = this.plan(this.aus.rechts, this.vR); }
   /* Neuer Plan erst bei merklicher Änderung: Für 22 Autos zählt jede Rechnung */
-  fuehlen() { if (this.auto.raeder[0].boden.belag?.id > 0) return; this.haft += (this.spuer() - this.haft) * .004; if (Math.abs(this.haft - this.alt) > .008) { this.alt = this.haft; this.planen(); this.seiten(); } }
+  fuehlen() { if (this.auto.raeder[0].boden.belag?.id > 0) return; this.haft += (this.spuer() - this.haft) * .004; if (Math.abs(this.haft - this.alt) > .008 || this.nassNeu()) { this.alt = this.haft; this.planen(); this.seiten(); } }
   neuPlanen() { this.alt = this.haft; this.planen(); this.seiten(); }
   linieN(j) { const L = this.linie; return L.n[((j % L.M) + L.M) % L.M]; }
   linieQ(j) { const M = this.linie.M, q = ((j % M) + M) % M, i = Math.floor(q), f = q - i, A = this.linie.n; return A[i] + (A[(i + 1) % M] - A[i]) * f; }
@@ -62,7 +62,7 @@ export class Renner extends Fahrer {
     } else { this.ziel = null; this.deckt = 0; }
     if (!lage.start) this.startN = undefined; this.plan2 = plan; this.sSpur = spur; this.sAnteil = anteil;
     /* Nie schneller auf jemanden zufahren, als dass man noch ohne Berührung abbremsen kann */
-    this.folgt = 99; const ab = lage.halten ? 5 : ruhe ? 8 : 9 + v * .27; for (const o of um) {
+    this.folgt = 99; const rutschig = Math.min(1, this.naesse(v) * 1.1), ab = (lage.halten ? 5 : ruhe ? 8 : 9 + v * .27) * rutschig; for (const o of um) {
       if (o.d <= 0 || o.d > 160 || o.box && this.bahn !== 'box' || !o.box && drin) continue; const breit = o.b + .95 + .22, p = o.n + o.vn * .3; if (!this.weg && !lage.halten) { const dort = klemm(this.ort((s + Math.min(o.d, 30)) / L.ds), this.nMin, this.nMax); if (Math.abs(dort - p) > breit && Math.abs(n - p) > breit) continue; } else if (this.weg && Math.abs(o.n - n) > 2 && Math.abs(o.n - this.weg(S.rel((s + o.d) % S.laenge))) > 2) continue;
       const min = LANG + (o.b - .95) * .5 + (lage.abstand ?? .5 + v * .028), frei = o.d - min; this.folgt = Math.min(this.folgt, frei > 0 ? Math.sqrt(o.v * Math.abs(o.v) + 2 * ab * frei + (o.v < 0 ? 2 * o.v * o.v : 0)) : Math.max(0, o.v + frei * 1.8));
     }
@@ -92,15 +92,16 @@ export class Renner extends Fahrer {
   richtung() { const a = this.auto, S = a.strecke, s = a.raeder[0].boden.s || 0, p = S.punkt(s), R = a.k.R, l = hyp(R[0], R[6]); const c = (R[0] * p.tx + R[6] * p.tz) / l, q = (p.tx * R[6] - p.tz * R[0]) / l; return c > 0 ? q : q > 0 ? 2 - q : -2 - q; }
   /* Feste Bahnen statt Ideallinie. 'box': durch die Boxengasse, halt ist die Stelle des eigenen Platzes oder null zum Durchfahren. 'platz': auf den Startplatz. Stellen relativ zur Startlinie, für die Automitte */
   get weg() { return this.bahn === 'box' ? this.wegBox : this.bahn === 'platz' ? this.wegPlatz : null; }
-  indieBox(halt = null) { this.bahn = 'box'; this.halt = halt; this.ziel = null; this.patzer = null; }
+  indieBox(halt = null) { this.bahn = 'box'; this.halt = this.haltQ = halt;      // haltQ: eingelenkt wird immer zum eigenen Platz, auch wenn dahinter gewartet werden muss
+    this.ziel = null; this.patzer = null; }
   zumPlatz(k) { const p = this.auto.strecke.startplatz(k); this.bahn = 'platz'; this.halt = this.auto.strecke.rel(p.s); this.haltN = p.n; this.ziel = null; this.patzer = null; }
   frei() { this.bahn = null; this.halt = null; }
   wegTempo(sv, v, u, n) {
-    const S = this.auto.strecke, b = S.box, s = sv - this.auto.d.lf; let z = 99; if (this.bahn === 'box') z = s < b.tempo[0] ? Math.sqrt(21.8 * 21.8 + 2 * 19 * (b.tempo[0] - s)) : s < b.tempo[1] ? 21.8 : 99;
-    if (this.bahn === 'platz' || s < b.ein[0] + 30 || s > b.aus[0]) z = Math.min(z, this.faktor * Math.min(this.tempo(u + .5, n), this.tempo(u + v * .12 / this.linie.ds + 1, n))); if (this.halt !== null && s < this.halt + 2) { const r = this.halt - s; z = Math.min(z, r < .1 ? 0 : Math.sqrt(2 * (this.bahn === 'box' ? 7 : 3.5) * r) * .97 + .05); } return z;
+    const S = this.auto.strecke, b = S.box, s = sv - this.auto.d.lf, h = this.naesse(v); let z = 99; if (this.bahn === 'box') z = s < b.tempo[0] ? Math.sqrt(21.8 * 21.8 + 2 * (h < 1 ? 13.5 * h : 19) * (b.tempo[0] - s)) : s < b.tempo[1] ? 21.8 : 99;
+    if (this.bahn === 'platz' || s < b.ein[0] + 30 || s > b.aus[0]) z = Math.min(z, this.faktor * Math.min(this.tempo(u + .5, n), this.tempo(u + v * .12 / this.linie.ds + 1, n))); if (this.halt !== null && s < this.halt + 2) { const r = this.halt - s; z = Math.min(z, r < .1 ? 0 : Math.sqrt(2 * (this.bahn === 'box' ? 7 * Math.min(1, h * 1.05) : 3.5 * Math.min(1, h * 1.3)) * r) * .97 + .05); } return z;
   }
   /* Alles Veränderliche, fürs Zurückspulen */
   sichern() { const o = { R: this.R.stand(), e: { ...this.e }, patzer: this.patzer && { ...this.patzer } }; for (const k of MERKT) o[k] = this[k]; return o; }
   laden(o) { for (const k of MERKT) this[k] = o[k]; this.R.stand(o.R); Object.assign(this.e, o.e); this.patzer = o.patzer && { ...o.patzer }; this.neuPlanen(); }
 }
-const MERKT = ['haft', 'alt', 'spur', 'anteil', 'sSpur', 'sAnteil', 'nMin', 'nMax', 'ziel', 'plan2', 'vMax', 'eigen', 'patzerBei', 'verteidigt', 'deckt', 'deckSeite', 'fest', 'rueck', 'folgt', 'boost', 'darf', 'vers', 'versV', 'sperre', 'umN', 'umP', 'startN', 'grenze', 'faktor', 'bahn', 'halt', 'haltN', 'mut'];
+const MERKT = ['haft', 'alt', 'spur', 'anteil', 'sSpur', 'sAnteil', 'nMin', 'nMax', 'ziel', 'plan2', 'vMax', 'eigen', 'patzerBei', 'verteidigt', 'deckt', 'deckSeite', 'fest', 'rueck', 'folgt', 'boost', 'darf', 'vers', 'versV', 'sperre', 'umN', 'umP', 'startN', 'grenze', 'faktor', 'bahn', 'halt', 'haltQ', 'haltN', 'mut'];

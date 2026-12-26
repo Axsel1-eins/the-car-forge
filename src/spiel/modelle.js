@@ -1,6 +1,6 @@
 /* Formen aus Code: Strecke, Landschaft und Auto als Dreiecksnetze.
    Unabhängig davon, womit gezeichnet wird. Ein Punkt hat 10 Zahlen: Ort 3, Normale 3, Farbe 3, Stoff 1. */
-import { zufall } from '../kern/mathe.js'; import { TEAMS } from '../kern/teams.js';
+import { zufall } from '../kern/mathe.js'; import { TEAMS } from '../kern/teams.js'; import { LANG, BREIT, SPALTEN, MITTE } from '../kern/gummi.js';
 export const STOFF = { matt: 0, lack: 1, asphalt: 2, wiese: 3, licht: 4, karbon: 5, gummi: 6, kies: 7, metall: 8, lackiert: 9, reifen: 10, spiegel: 11, stoff: 12, helm: 13, visier: 14, scheibe: 15, schirm: 16, zaun: 17, tafel: 18, strich: 19, spur: 20, berg: 21, flut: 22, daten: 23, rauch: 24, glatt: 25 };
 const { sin, cos, PI, hypot, abs, min, max, floor } = Math;
 export const farbe = h => { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v < .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return [f(n >> 16), f(n >> 8 & 255), f(n & 255)]; };
@@ -58,6 +58,8 @@ export const aufGrund = (T, grund = T.haupt) => { const [r, g, b] = farbe(grund)
    f: Leuchtfarbe, darf heller als 1 sein, zum Beispiel [.05, 3, .3] für Grün */
 export function ampel(S, f = [2.2, .05, .02], rand = [.55, .003, .001]) { return [0, 1, 2, 3, 4].map(k => { const G = new Netz(), n = 24, z = (k - 2) * AMPEL.abstand; for (const y of AMPEL.hoch) { const m = G.punkt([AMPEL.s + AMPEL.x, y, z], [-1, 0, 0], f, STOFF.licht), w = j => j / n * 2 * PI, R = Array.from({ length: n }, (_, j) => G.punkt([AMPEL.s + AMPEL.x, y + sin(w(j)) * AMPEL.r, z + cos(w(j)) * AMPEL.r], [-1, 0, 0], rand, STOFF.licht)); for (let j = 0; j < n; j++) G.dreieck(m, R[j], R[(j + 1) % n]); } return anlegen(new Netz(), G, S).fertig(); }); }
 
+/* Wo liegt jeder Punkt des Streckennetzes im Feld aus gummi.js? Zwei Zahlen je Punkt: quer und längs, 0 bis 1. Hinter der Startlinie geht es über 1 weiter, damit nichts springt */
+export function feldlage(S, { v, i: I }) { const n = v.length / 10, F = new Float32Array(n * 2), o = {}, M = Math.ceil(S.laenge / LANG), l = S.laenge / LANG / M; for (let k = 0; k < n; k++) { S.boden(v[k * 10], v[k * 10 + 2], o); F[k * 2] = (o.n / BREIT + MITTE) / SPALTEN; F[k * 2 + 1] = (o.s / LANG + .5) / M; } for (let j = 0; j < I.length; j += 3) { const h = max(F[I[j] * 2 + 1], F[I[j + 1] * 2 + 1], F[I[j + 2] * 2 + 1]); for (let e = 0; e < 3; e++) { const k = I[j + e] * 2 + 1; if (h - F[k] > l / 2) F[k] += l; } } return F; }
 /* ---- Strecke: Bänder aus Asphalt, Linie, Randstein, Wiese und Kies, die Boxengasse mit ihren Linien, dazu Mauern ---- */
 export function strecke(S, linie, gross = false) {
   const N = new Netz(), o = {}, schritt = 2, L = S.laenge, B = S.box, idx = s => floor(((s % L) + L) % L / S.ds) % S.N, hoehe = (p, tief = 0) => S.boden(p.x, p.z, o).h - tief, C = { linie: farbe('#e9ebec'), rot: farbe('#a01c20'), weiss: farbe('#eceae4'), wiese: [farbe('#414f2b'), farbe('#485831')], kies: farbe('#94815f'), mauer: farbe('#d5d8da'), band: farbe('#1f5fbf'), pfosten: farbe('#6d757c') };
@@ -97,7 +99,7 @@ export function strecke(S, linie, gross = false) {
   }
   if (!gross && B) { mauer(() => B.mauer, 1, B.ein[1], B.aus[0], false); mauer(() => B.mauer + .4, -1, B.ein[1], B.aus[0], false); for (const [s, vz] of [[B.ein[1], -1], [B.aus[0], 1]]) { const G = new Netz(); G.kasten([-.15, -.2, B.mauer - .05], [.15, 1.05, B.mauer + .45], farbe('#e8b81c')); for (let i = 0; i < G.v.length; i += 10) G.v[i] += s - vz * .1; anlegen(N, G, S); } }
   if (gross) for (let i = 9; i < N.v.length; i += 10) if (N.v[i] === STOFF.matt) N.v[i] = STOFF.strich;
-  return N.fertig();
+  const f = N.fertig(); f.feld = feldlage(S, f); return f;
 }
 /* ---- Umgebung: Hügel, Bäume, Tribüne, Brücke am Start, Tafeln vor den Bremszonen ---- */
 export function umgebung(S, gross = false) {

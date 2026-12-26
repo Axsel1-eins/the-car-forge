@@ -10,7 +10,7 @@ export class Schnellmenue {
   zu() { this.bis = 0; $('#schnellmenue').hidden = true; }
   auf() { if (this.offen) { this.zu(); return; } this.zeige(); }
   zeilen() {
-    const H = this.H, a = H.auto(), rb = H.rb, R = rb.R, w = rb.w, l = []; if (R && !w.aus) { const s = w.wunsch; l.push(['Boxenstopp', R.art !== 'rennen' ? (s ? 'Zurück in die Garage' : 'Nein') : s && s.mischung !== undefined ? MISCHUNGEN[s.mischung].name : 'Nein', d => { if (R.art !== 'rennen') { rb.box(); return; } const L = [null, 3, 2, 1], j = (L.indexOf(s?.mischung ?? null) + d + 4) % 4; if (L[j] === null) { if (s) rb.box(); } else rb.box(L[j]); }]); }
+    const H = this.H, a = H.auto(), rb = H.rb, R = rb.R, w = rb.w, l = []; if (R && !w.aus) { const s = w.wunsch; l.push(['Boxenstopp', R.art !== 'rennen' ? (s ? 'Zurück in die Garage' : 'Nein') : s && s.mischung !== undefined ? MISCHUNGEN[s.mischung].name : 'Nein', d => { if (R.art !== 'rennen') { rb.box(); return; } const L = R.wetter ? [null, 3, 2, 1, 5, 6] : [null, 3, 2, 1], j = (L.indexOf(s?.mischung ?? null) + d + L.length) % L.length; if (L[j] === null) { if (s) rb.box(); } else rb.box(L[j]); }]); }
     l.push(['Energie', ENERGIE[this.ers], d => { this.ers = klemm(this.ers + d, 0, 2); }], ['Bremskraft vorne', komma(a.d.bremse.vorn * 100) + ' %', d => { a.d.bremse.vorn = klemm(Math.round(a.d.bremse.vorn * 200 + d) / 200, .48, .68); }]); if (a.d.diff) l.push(['Differential, Gas', Math.round(a.d.diff.zug * 100) + ' %', d => { a.d.diff.zug = klemm(Math.round(a.d.diff.zug * 20 + d) / 20, 0, .8); }], ['Differential, Bremse', Math.round(a.d.diff.schub * 100) + ' %', d => { a.d.diff.schub = klemm(Math.round(a.d.diff.schub * 20 + d) / 20, 0, .9); }]); return l;
   }
   stelle(d) { this.zeilen()[this.i]?.[2](d); }

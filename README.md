@@ -19,6 +19,8 @@ Ein Formel-Rennspiel im Browser mit echter Fahrphysik. Du baust deine Fahrzeugte
 - Reifen mit Temperatur, Druck und Verschleiß, fünf Mischungen, dazu Gummi, der sich auf der Ideallinie sammelt
 - Rennen gegen bis zu 21 Gegner, die im gleichen Auto mit der gleichen Physik sitzen, mit einstellbarer Stärke und eigenem Fahrstil
 - Ganzes Wochenende oder nur das Rennen: Training mit Programmen, Qualifying in drei Teilen, Sprint, Startampel, Boxenstopps, Flaggen, Safety Car, Strafen, Parc fermé
+- Wetter, das wirklich auf der Straße liegt: Wasser läuft ab, die Linie trocknet zuerst, dazu Intermediates, Regenreifen, Regenradar und Gischt
+- Zehn Herausforderungen mit Medaillen, zum Beispiel im Regen von Platz 15 aufs Podium
 - Zurückspulen nach Fehlern, Zeitfahren gegen die eigene beste Runde als Ghost
 - Zu zweit am geteilten Bildschirm, mit einer Tastatur oder Controllern
 - Fahrhilfen: Ideallinie, die Tempo und Bremspunkt anzeigt, Kurvenschild, Bremshilfe, Gangempfehlung, Automatik, Schlupfregelung, Blockierschutz, Lenkhilfe

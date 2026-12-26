@@ -6,7 +6,9 @@ const GAENGE = (oben, unten) => [1, 0.795, 0.655, 0.555, 0.478, 0.416, 0.366, 0.
    haft: so gewählt, dass die Zeitabstände zu Pirellis Angaben passen (0,9, 0,7, 0,6 und 0,6 s je Runde) */
 export const MISCHUNGEN = [
   { name: 'Sehr hart', fenster: [115, 130], ruhe: 125, tempo: 0.30, haft: 0.955, farbe: '#5aa9ff' }, { name: 'Hart', fenster: [115, 125], ruhe: 122, tempo: 0.41, haft: 0.980, farbe: '#f2f0ec' }, { name: 'Mittel', fenster: [110, 125], ruhe: 120, tempo: 0.55, haft: 1, farbe: '#ffc92e' },
-  { name: 'Weich', fenster: [95, 110], ruhe: 105, tempo: 0.74, haft: 1.018, farbe: '#ff3b30' }, { name: 'Sehr weich', fenster: [90, 105], ruhe: 100, tempo: 1, haft: 1.036, farbe: '#c77dff' }
+  { name: 'Weich', fenster: [95, 110], ruhe: 105, tempo: 0.74, haft: 1.018, farbe: '#ff3b30' }, { name: 'Sehr weich', fenster: [90, 105], ruhe: 100, tempo: 1, haft: 1.036, farbe: '#c77dff' },
+  /* Mit Profil. art: siehe wetter.js. Fenster, Haftung im Trockenen und Verschleiß sind Annahmen: Sie sollen im Nassen passen und im Trockenen schnell überhitzen */
+  { name: 'Intermediate', art: 1, fenster: [48, 82], ruhe: 76, tempo: 0.95, haft: 0.82, ueber: .0030, farbe: '#2fc45a' }, { name: 'Regenreifen', art: 2, fenster: [40, 68], ruhe: 62, tempo: 1.15, haft: 0.74, ueber: .0040, farbe: '#2272ff' }
 ];
 /* Wärmedaten nach West/Limebeer, Tabellen 2 bis 4 (Mittel aus links und rechts). strasse: im Text der Quelle 12 000 W/m²K, damit wäre der Wärmestrom zur Straße aber zehnmal so groß
    wie in ihrem Bild 5b (1 bis 3 kW). Hier gilt das Bild. pNenn: warmer Druck nach FIA/Pirelli, Barcelona 2026 (26,5 und 25,5 psi). Maße der Reifen von 2026. */
