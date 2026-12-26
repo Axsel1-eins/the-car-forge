@@ -94,7 +94,7 @@ Jeder ist einzeln spielbar, wird getestet, hochgeladen und danach ehrlich beschr
 | 7 | Rennbetrieb: Training, Qualifying, Rennen, Sprint, Start, Boxenstopps, Flaggen, Safety Car, Strafen, Rückspulen, Zeitfahren mit Ghost | ein ganzes Wochenende ist spielbar |
 | 8 | KI-Fahrer mit derselben Physik wie du, eigenem Stil und einstellbarer Stärke; Splitscreen | faire Rennen ohne versteckte Hilfen |
 | 9 | Wetter und Szenarien (gebaut) | Umstieg auf Regenreifen lohnt sich zum richtigen Zeitpunkt |
-| 10 | Boxenfunk Deutsch und Englisch, voller Sound | Meldungen passen zur Lage und wiederholen sich nicht ständig |
+| 10 (gebaut) | Boxenfunk Deutsch und Englisch, voller Sound | Meldungen passen zur Lage und wiederholen sich nicht ständig |
 | 11 | Karriere, Lackierungs-Editor, Replays, Fotomodus | eine Saison ist durchspielbar |
 | 12 | Story, Interviews, zuletzt Online | erst nach eigener Absprache |
 

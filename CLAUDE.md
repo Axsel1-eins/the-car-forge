@@ -3,6 +3,7 @@
 Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte auf Deutsch, einfach formuliert.
 
 ## Stand
+- 26.12.2026: **Meilenstein 10 gebaut (0.9.0):** Boxenfunk in zwei Sprachen (104 Ereignisse, 306 Fassungen), Fragen an die Box im Schnellmenü, Raumklang mit Gegnern, Publikum, Regen, Randsteinen und Echo. Runde 1 zählt jetzt ab dem Startsignal, die Seite vor dem Rennen zeigt schon Wetter und Reifen.
 - 26.12.2026: **Meilenstein 9 gebaut (0.8.0):** Wetter mit Wasser je Feld der Straße, Intermediates und Regenreifen, Regenradar, Taktik der Gegner bei Regen, Regen, Gischt und abtrocknende Linie im Bild (beide Zeichner), zehn Herausforderungen mit Medaillen.
 - 26.12.2026: **Meilenstein 7 und 8 gebaut (0.7.0):** Rennwochenende mit Training, Qualifying, Sprint und Rennen, bis zu 22 Autos mit gleicher Physik, Start, Boxenstopps, Flaggen, Safety Car, Strafen, Parc fermé, Zurückspulen, Ghost, zu zweit am geteilten Bildschirm, neue Ideallinie und Fahrhilfen. Wunsch des Besitzers dazu: „die Ideal Linie sollte noch besser gezeigt werden wie im echten Spiel“.
 - 25.12.2026: **Meilenstein 6 gebaut (0.6.0):** Reglement mit Abnahme und Budget in der Werkstatt, Setup mit sofortiger Messfahrt, Renningenieur, Plankenabrieb. Neuer Motorsound aus dem Nebenchat (Zylinder für Zylinder gerechnet). Physik geändert: Bremsen in Kurven, Automatik, Steilkurve ohne Knick. 98 Tests.
@@ -22,6 +23,8 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - `boxencrew.js` sind die Seiten „Setup“ und „Renningenieur“, `crewhilfe.js` verbindet sie mit Auto und Kennfeld. Messfahrten laufen in bis zu vier Arbeitern (`messe` in `rechnen.js`) und werden gemerkt.
 - Wetter: `kern/wetter.js` (Verlauf, Radar, Haftung auf Wasser, `sitzungswetter` für Rennleitung und Seite davor), Wasser je Feld in `gummi.js`, `spiel/wetterbild.js` (bringt es zum Zeichner, Anzeige beim Fahren). Beim freien Fahren rechnet `frei` in `spiel.js`, immer mit demselben Verlauf.
 - Herausforderungen: `spiel/szenarien.js` (nur Daten), Ablauf in `wochenendseite.js` (`sz`, `szW`), Medaillen in `stand.medaillen`.
+- Boxenfunk: `spiel/funktexte.js` (alle Sätze, immer als Paar deutsch und englisch mit gleichen Platzhaltern), `funk.js` (Auswahl, Ruhezeiten, `Ingenieur` beobachtet das Rennen; ohne Browser, darum testbar), `stimme.js` (Sprachausgabe, Untertitel), `funker.js` (verbindet alles mit dem Spiel).
+- Klang: `klang.js` (eigenes Auto, Funkknacken), `raumklang.js` (alles rundherum; Gegner spielen vorab gerechnete Schleifen aus demselben Motorrechner).
 - Rennen im Kern: `gegner.js` (Fahrer: denkt über Autos rundherum nach, bedient nur Lenkrad, Pedale und Schalter), `rennen.js` (Ablauf, Start, Flaggen, Safety Car, Strafen, Box, `sichern`/`laden` fürs Zurückspulen, `hochrechnen` für schnelle Ergebnisse), `stoss.js` (Autos gegeneinander), `feld.js` (Fahrer, Können, Sprit), `teams.js` (erfundene Teams), `wochenende.js` (Sitzungen, Reifensätze, Startplätze, Punkte, Programme).
 - Rennen im Spiel: `rennbetrieb.js` (Turm, Flaggen, Box, Spulen), `wochenendseite.js` (Einrichten, Garage, Ergebnis), `schnellmenue.js`, `fahrhilfen.js` (Ideallinie, Kurvenschild, Bremshilfe), `geist.js` (Ghost), `zuzweit.js` (zwei Spieler: zweimal je Bild zeichnen und auf `#blatt` kopieren), `sicherheitsauto.js`, `boxenhaus.js`. Alle bekommen dieselbe Verbindung `H` aus `verbindung()` in `spiel.js`. Der Stand des Wochenendes liegt in `stand.woche`.
 - Eigene Teile im Kern: `lenker.js` (Querlenker räumlich, Tabelle für die Fahrt), `teile.js` (Material, Gewicht, Festigkeit, Kosten, `wagenDaten` macht aus einem Entwurf ein fahrbares Auto), `entwurf.js` (Grenzen, Prüfung, Unterschied zum Grundauto, Vorlagen).
@@ -70,6 +73,8 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Nach dem Boxenstopp fährt der Autopilot weiter, bis der Spieler lenkt, Gas gibt oder bremst (`uebergabe`).
 - Kaputter Frontflügel: Der Computerfahrer fährt dann bis zu 20 % langsamer, sonst rutscht er in die Boxenmauer. Gebrochene Aufhängung: Aufgabe in der Box. Steht ein Auto schief am Platz, rückt es die Mannschaft gerade.
 - Zu zweit: Spieler 2 ist Fahrer 2 im Feld und fährt das Auto von Spieler 1 in den Farben des eigenen Teams. Kein Zurückspulen, keine Einführungsrunde, zählt nicht für die Statistik.
+- Funk: Eine Meldung bekommt ihre Zahlen erst beim Sprechen (`werte` als Funktion). Stimmt die Lage nicht mehr, liefert sie null und fällt weg. Unwichtiges kommt nur auf der Geraden.
+- Stimmen aus dem Internet (Edge, Chrome) wählt das Spiel nie von selbst, denn sie schicken den Text zum Hersteller.
 - Umgebungslicht immer in dasselbe Ziel rechnen (`renderTarget`). Ein neues Ziel übersetzt alle Oberflächen neu und hält das Bild bis zu 0,25 s an.
 - Trockenes Fahren ist mit 0.8.0 auf die letzte Stelle gleich geblieben, darum bleibt `PHYSIK` 7. Nasse Zeiten stehen getrennt (`besteNass`, `besteRegen`).
 - Wetter läuft in kurzen Rennen bis zu fünfmal schneller, damit sich etwas ändert.
@@ -94,7 +99,8 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Reglement: Belastungstest hinten, Höhe des Diffusors und das Kostenlimit von 140 000 € sind eigene Regeln (Annahme). Plankenabrieb ist geschätzt.
 - Geschätzte Rundenzeit ist die einer perfekten Fahrt, nur der Unterschied zählt. Beim Vergleich zweier Mischungen nimmt sie warme Reifen an.
 - Teile: Preise, Ermüdung und die Stoßgrenzen sind Annahmen. Der Rumpf lässt sich nicht formen. Verbiegung wirkt nicht auf die Luft zurück. Abgerissene Flügel sind nur Bild, man fährt durch sie hindurch.
-- Rennen: Start aus der Boxengasse ist ersetzt durch den letzten Startplatz. Beide Fahrer eines Teams sehen gleich aus. Gegner haben noch keinen eigenen Motorsound. Überrundete dürfen hinter dem Safety Car nicht zurückrunden.
+- Rennen: Start aus der Boxengasse ist ersetzt durch den letzten Startplatz. Beide Fahrer eines Teams sehen gleich aus. Überrundete dürfen hinter dem Safety Car nicht zurückrunden.
+- Funk: Zu zweit gibt es keinen. Die Sprachausgabe des Browsers lässt sich nicht durch den eigenen Klang schicken, das Funkrauschen liegt darum daneben. Wie der Klang wirkt, kann nur ein Mensch beurteilen, gemessen sind nur Pegel und Nahtstellen.
 - Wetter: Auf der ganzen Strecke regnet es gleich stark. Gischt nimmt den Gegnern keine Sicht. Wind fehlt. Nasse Straße spiegelt Himmel und Licht, aber noch keine Autos und Mauern.
 - Die Verteilung von Staub, Gummi und Krümeln, der Verschleiß je Mischung und die Wirkung des Drucks sind Annahmen. Bremsplatten und Bremswärme im Reifen fehlen. Bremsglut ist geschätzt, nicht gerechnet. Reifenform und Dämpfer sind Annahmen.
 - Auf echten Handys, Controllern und Lenkrädern noch nicht geprüft, nur mit nachgebauten Eingaben.
@@ -103,4 +109,4 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 
 ## Nächste Schritte
 1. Messwert vom Handy abwarten (Einstellungen → Grafik-Test → Ergebnis kopieren), Stufen danach nachstellen.
-2. Meilenstein 10 (Boxenfunk, voller Sound), danach 11 und 12 nach `PLAN.md`.
+2. Meilenstein 11 (Karriere, Lackierung, Replays, Fotomodus), danach 12 nach `PLAN.md`.
