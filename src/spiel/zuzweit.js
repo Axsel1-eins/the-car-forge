@@ -1,5 +1,5 @@
 /* Rennen zu zweit an einem Bildschirm: oben Spieler 1, unten Spieler 2.
-   Jede Hälfte hat eigene Eingaben, Kamera und Anzeigen. Gezeichnet wird zweimal je Bild auf dieselbe Leinwand, jede Hälfte wandert danach auf ein großes Blatt. H ist die Verbindung zu spiel.js */
+   Jede Hälfte hat eigene Eingaben, Kamera und Anzeigen. Gezeichnet wird zweimal je Bild auf dieselbe Leinwand, bei der großen Grafik wandert jede Hälfte danach auf ein großes Blatt, der einfache Zeichner malt gleich in zwei Felder. H ist die Verbindung zu spiel.js */
 import { eingabe, DT } from '../kern/auto.js'; import { MISCHUNGEN } from '../kern/daten.js'; import { Eingabe } from './eingabe.js'; import { Fahrhilfen } from './fahrhilfen.js'; import { profil } from './reifenbox.js';
 const $ = s => document.querySelector(s), { floor, abs, min, max, round } = Math, komma = (v, n = 1) => v.toFixed(n).replace('.', ','), LEER = Object.fromEntries(['links', 'rechts', 'gas', 'bremse', 'hoch', 'runter', 'ueberholen', 'flach', 'kamera', 'zurueck', 'telemetrie', 'pause', 'box', 'spulen', 'kupplung', 'mAuf', 'mAb', 'mLinks', 'mRechts'].map(k => [k, []]));
 /* Fahrer Nummer 2 sitzt im Kobaltwerk, so haben beide Spieler verschiedene Farben */
@@ -21,9 +21,9 @@ export class ZuZweit {
   /* Rennen läuft schon, rb.w und rb.w2 sind die beiden Autos */
   start(geraete) {
     const H = this.H, rb = H.rb; this.ein ||= [new Halbe(H.set), new Halbe(H.set)]; this.an = true; this.rest = 0; this.P = [rb.w, rb.w2].map((w, i) => { this.ein[i].geraet(geraete[i]); return { i, w, team: i ? w.team : 0, ein: this.ein[i], e: eingabe(), kam: { r: [1, 0, 0], neu: true, v: 0, art: 0, wackel: 0 }, art: H.set.kamera > 2 ? 0 : H.set.kamera, hilfe: new Fahrhilfen(H.S, H.L, w.F), rueck: 0, wunsch: 0, bis: 0, text: '', textBis: 0, autoAlt: w.auto, pad: geraete[i].startsWith('pad') }; });
-    document.body.classList.add('geteilt'); $('#geteilt').hidden = false; for (const p of this.P) this.bauen(p);
+    document.body.classList.add('geteilt'); document.body.classList.toggle('blatt', !!H.B().gross); $('#geteilt').hidden = false; for (const p of this.P) this.bauen(p);
   }
-  ende() { if (!this.an) return; this.an = false; this.jetzt = null; this.P = []; document.body.classList.remove('geteilt'); $('#geteilt').hidden = true; this.H.B().linieN = 0; }
+  ende() { if (!this.an) return; this.an = false; this.jetzt = null; this.P = []; document.body.classList.remove('geteilt', 'blatt'); $('#geteilt').hidden = true; this.H.B().linieN = 0; }
   bauen(p) { const x = $('#halb' + (p.i + 1)); x.innerHTML = '<div class="hrang"><b></b><span></span><small></small></div><p class="hsagt" role="status" hidden></p><p class="hbox" hidden></p><div class="htacho"><b></b><span></span><small>km/h</small><i><u></u></i><em></em></div>'; const q = s => x.querySelector(s); p.x = { rang: q('.hrang b'), wer: q('.hrang span'), weg: q('.hrang small'), sagt: q('.hsagt'), box: q('.hbox'), gang: q('.htacho b'), v: q('.htacho span'), akku: q('.htacho u'), reifen: q('.htacho em') }; x.style.setProperty('--team', p.w.extra.farbe); p.x.wer.textContent = p.w.name; }
   /* Meldung für einen der beiden oder für beide (wer = null) */
   sage(wer, t, dauer = 2.4) { for (const p of this.P) if (wer === null || p.w.i === wer) { p.text = t; p.textBis = performance.now() + dauer * 1000; } }
@@ -49,7 +49,7 @@ export class ZuZweit {
   malen(roh, t, a, faehrt) {
     const H = this.H, B = H.B(), cv = $('#blatt'), welt = B.cv, k = cv.getContext('2d', { alpha: false }); for (const p of this.P) {
       this.jetzt = p.w; if (p.i) B.weiter?.(); const b = p.w.a.raeder[0].boden, R = H.rb.R; if (H.set.linie === 'aus' || !faehrt || b.gasse || p.w.box || R.phase === 'platz' || R.phase === 'ampel') B.linieN = 0; else p.hilfe.linie(B, b.s || 0, max(0, p.w.a.vor), H.set.linie, H.set.blind);
-      H.malHalb(p, roh, t, a, faehrt); const w = welt.width, h = welt.height; if (!p.i && (cv.width !== w || cv.height !== h * 2)) { cv.width = w; cv.height = h * 2; } k.drawImage(welt, 0, p.i * h);
+      H.malHalb(p, roh, t, a, faehrt); if (!B.gross) continue; const w = welt.width, h = welt.height; if (!p.i && (cv.width !== w || cv.height !== h * 2)) { cv.width = w; cv.height = h * 2; } k.drawImage(welt, 0, p.i * h);
     } this.jetzt = null;
   }
   anzeigen(nr) {

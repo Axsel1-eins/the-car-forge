@@ -27,9 +27,7 @@ Der Besitzer am 25.12.2026: „wir machen alles und Kommentatoren kommen später
 - Strecken rückwärts fahren: gebaut mit 0.10.0
 - Fahrschule: Bremsen, Kurven, Windschatten Schritt für Schritt
 - Abzeichen und Statistiken
-- Karriere zu zweit am selben PC
-- Fabrik ausbauen: besserer Windkanal, schnellere Fertigung
-- Nachwuchsklasse mit einfacheren Autos
+- Karriere zu zweit am selben PC, Fabrik ausbauen, Nachwuchsklasse: gebaut mit 0.11.0
 - Klassische Autos mit eigenen Namen
 - Fernseh-Präsentation: Startaufstellung, Einblendungen, Zeitlupen
 - Boxenfunk per Sprache, soweit der Browser es kann

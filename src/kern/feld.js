@@ -7,6 +7,8 @@ const STIL = [
 ];
 const PLATZ = [0, 1, 8, 2, 4, 6, 3, 12, 7, 15, 5, 9, 13, 10, 11, 16, 14, 18, 17, 20, 19, 21];      // welcher Stil zu welchem Fahrer gehört, damit starke und schwache Fahrer in allen Teams sitzen
 export const fahrerZahl = TEAMS.length * 2;
+/* Fahrstil eines Stammfahrers: [eigenes Können, Angriffslust, Fehler, Reifen schonen, Start] */
+export const stil = i => STIL[PLATZ[i]];
 /* Fahrer i: 0 bist du, 1 dein Teamkollege, dann der Reihe nach die anderen Teams */
 export function fahrer(i, staerke = 60) { const T = TEAMS[i >> 1], f = T.fahrer[i & 1], [eigen, angriff, fehler, schonung, start] = STIL[PLATZ[i]]; return { i, name: f.name, kurz: f.kurz, nr: f.nr, team: i >> 1, farbe: T.haupt, zweit: T.zweit, art: { koennen: koennenAus(staerke, eigen), angriff, fehler, schonung, start } }; }
 export const fahrerfeld = (n, staerke) => Array.from({ length: n }, (_, i) => fahrer(i, staerke));

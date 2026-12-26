@@ -36,7 +36,7 @@ export function abschliessen(w, folge, zeiten = {}, mehr = {}) {
   if (s.k === 'q3' || s.k === 'q') w.gitter = teil('q', true); if (s.k === 's3') w.gitterSprint = teil('s', false); if (s.k === 'sprint') w.gesperrt = false; w.jetzt++; return w;
 }
 /* Qualifying oder Training ohne Zusehen: Zeiten aus der Schätzung, die des Spielers bleibt stehen, falls er eine hat */
-export function ueberspringen(w, fahrer, eigene = null, runde = 69) { const s = sitzung(w), R = zufall(w.saat * 131 + w.jetzt * 17 + 3), z = {}; for (const i of dabei(w)) z[i] = i === 0 ? eigene : schaetzeZeit(fahrer[i].koennen, R, s.art, runde); const folge = dabei(w).sort((a, b) => (z[a] ?? 1e9) - (z[b] ?? 1e9)); return abschliessen(w, folge, z, { geschaetzt: true }); }
+export function ueberspringen(w, fahrer, eigene = null, runde = 69) { const s = sitzung(w), R = zufall(w.saat * 131 + w.jetzt * 17 + 3), z = {}; for (const i of dabei(w)) z[i] = i === 0 ? eigene : schaetzeZeit(fahrer[i].koennen, R, s.art, runde) - (fahrer[i].plus || 0) * runde / 69; const folge = dabei(w).sort((a, b) => (z[a] ?? 1e9) - (z[b] ?? 1e9)); return abschliessen(w, folge, z, { geschaetzt: true }); }
 export const punkteFuer = (platz, art, gewertet = true) => gewertet ? (art === 'sprint' ? PUNKTE_SPRINT : PUNKTE)[platz] || 0 : 0;
 /* Reifensatz mit Laufzeit zurücklegen */
 export function satzZurueck(w, id, ab, runden) { const x = w.saetze.find(q => q.id === id); if (x) { x.ab = Math.max(x.ab, ab); x.runden += runden; } }

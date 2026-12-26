@@ -96,7 +96,7 @@ Jeder ist einzeln spielbar, wird getestet, hochgeladen und danach ehrlich beschr
 | 9 | Wetter und Szenarien (gebaut) | Umstieg auf Regenreifen lohnt sich zum richtigen Zeitpunkt |
 | 10 (gebaut) | Boxenfunk Deutsch und Englisch, voller Sound | Meldungen passen zur Lage und wiederholen sich nicht ständig |
 | 10b (gebaut) | Fünf neue Strecken mit eigener Landschaft, alle auch rückwärts, Auswahl im Startmenü | Jede Strecke schließt sich, Gegner fahren überall sauber durch |
-| 11 | Karriere, Lackierungs-Editor, Replays, Fotomodus | eine Saison ist durchspielbar |
+| 11 | Karriere (gebaut), Lackierungs-Editor, Replays, Fotomodus | eine Saison ist durchspielbar |
 | 12 | Story, Interviews, zuletzt Online | erst nach eigener Absprache |
 
 **Meilenstein 1 in kleinen Schritten, je ein Commit:** 1) Rechenfunktionen und Starrkörper mit Tests · 2) Strecke als Fläche mit Höhe und Querneigung · 3) Räder, Federung, Reifen · 4) Motor, Hybrid, Getriebe, Differential, Bremsen · 5) einfache Grafik, Kamera, Anzeige · 6) alle Eingabearten mit Einstellungen · 7) Telemetrie, Ton, Offline, „Fehler melden“ · 8) prüfen aus Spielersicht, hochladen.

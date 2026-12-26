@@ -3,6 +3,7 @@
 Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte auf Deutsch, einfach formuliert.
 
 ## Stand
+- 26.12.2026: **Karriere gebaut (0.11.0):** Team gründen oder Nachwuchsserie, Kalender mit 6, 9 oder 12 Rennen, Preisgeld, Sponsoren mit Zielen, Entwicklung in fünf Bereichen, Fabrik, begrenzte Motorteile mit Verschleiß, Teamkollege und Verträge, Rivale, Saisonwechsel, zu zweit. Behoben: „Zurücksetzen“ reparierte das Auto im Rennen, und mit der einfachen Grafik zeigten beide Hälften dasselbe Auto.
 - 26.12.2026: **Neue Strecken gebaut (0.10.0):** Kap Kupfer, Dünenkessel, Firnpass, Nachtviertel und Auwald, alle sechs auch rückwärts, jede mit eigener Landschaft, Wärme, Spritmenge und Bestzeit. Vier neue Herausforderungen.
 - 26.12.2026: **Meilenstein 10 gebaut (0.9.0):** Boxenfunk in zwei Sprachen (104 Ereignisse, 306 Fassungen), Fragen an die Box im Schnellmenü, Raumklang mit Gegnern, Publikum, Regen, Randsteinen und Echo. Runde 1 zählt jetzt ab dem Startsignal, die Seite vor dem Rennen zeigt schon Wetter und Reifen.
 - 26.12.2026: **Meilenstein 9 gebaut (0.8.0):** Wetter mit Wasser je Feld der Straße, Intermediates und Regenreifen, Regenradar, Taktik der Gegner bei Regen, Regen, Gischt und abtrocknende Linie im Bild (beide Zeichner), zehn Herausforderungen mit Medaillen.
@@ -25,6 +26,7 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - `boxencrew.js` sind die Seiten „Setup“ und „Renningenieur“, `crewhilfe.js` verbindet sie mit Auto und Kennfeld. Messfahrten laufen in bis zu vier Arbeitern (`messe` in `rechnen.js`) und werden gemerkt.
 - Wetter: `kern/wetter.js` (Verlauf, Radar, Haftung auf Wasser, `sitzungswetter` für Rennleitung und Seite davor), Wasser je Feld in `gummi.js`, `spiel/wetterbild.js` (bringt es zum Zeichner, Anzeige beim Fahren). Beim freien Fahren rechnet `frei` in `spiel.js`, immer mit demselben Verlauf.
 - Herausforderungen: `spiel/szenarien.js` (nur Daten), Ablauf in `wochenendseite.js` (`sz`, `szW`), Medaillen in `stand.medaillen`.
+- Karriere: `kern/karriere.js` (alles Rechnen, der Stand ist ein einfaches Objekt in `stand.karriere`; `wagenStand` macht aus Entwicklungsstufen echte Fahrzeugdaten, `simuliere` rechnet ein Rennen ohne Fahren), `spiel/karriereseite.js` (Seiten). Die Wochenendseite fährt sie: `woche.kar` ist gesetzt, `F(i)` liefert dann Fahrer und Team aus der Karriere. Das Karriere-Auto ist ein zweites Auto: `wagenWahl('karriere' | 'frei')` tauscht Entwurf, Setup und Flügel (`stand.autos`), beim Start des Spiels ist immer das freie eingebaut.
 - Boxenfunk: `spiel/funktexte.js` (alle Sätze, immer als Paar deutsch und englisch mit gleichen Platzhaltern), `funk.js` (Auswahl, Ruhezeiten, `Ingenieur` beobachtet das Rennen; ohne Browser, darum testbar), `stimme.js` (Sprachausgabe, Untertitel), `funker.js` (verbindet alles mit dem Spiel).
 - Klang: `klang.js` (eigenes Auto, Funkknacken), `raumklang.js` (alles rundherum; Gegner spielen vorab gerechnete Schleifen aus demselben Motorrechner).
 - Rennen im Kern: `gegner.js` (Fahrer: denkt über Autos rundherum nach, bedient nur Lenkrad, Pedale und Schalter), `rennen.js` (Ablauf, Start, Flaggen, Safety Car, Strafen, Box, `sichern`/`laden` fürs Zurückspulen, `hochrechnen` für schnelle Ergebnisse), `stoss.js` (Autos gegeneinander), `feld.js` (Fahrer, Können, Sprit), `teams.js` (erfundene Teams), `wochenende.js` (Sitzungen, Reifensätze, Startplätze, Punkte, Programme).
@@ -83,6 +85,9 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Hallenlicht: zwei breite Flächen. Schmale Röhren gaben weiße Striche auf dem Lack.
 - Neue Strecke anlegen: vor der Linie 260 m gerade, danach mindestens 310 m für Startplätze und Boxengasse, Teile mindestens 75 m auseinander. `tests/strecken.test.js` und `tests/aussehen.test.js` prüfen alle Kurse in beiden Richtungen.
 - Ein Wochenende merkt sich seine Strecke (`woche.strecke`), eine Herausforderung auch. Danach kommt die gewählte (`set.strecke`) zurück.
+- Karriere abstimmen: Stufen sind so gewählt, dass eine Stufe 0,04 bis 0,09 s je Runde bringt (gemessen mit dem Autopiloten). Saison 1 endet im hinteren Mittelfeld, vorne ist man nach zwei bis vier Saisons. Wer weit hinter dem besten Auto liegt, holt schneller auf, das gilt aber nur für die Entwicklung, nie im Rennen selbst.
+- Einfacher Zeichner zu zweit: beide Hälften direkt in Teilfelder malen. Kopieren geht nicht, denn seine Leinwand läuft ohne Zwischenbild (`desynchronized`).
+- `setze(w, s, n, v, kaputt)`: Im Rennen bleiben Schäden beim Zurücksetzen, nur Box und Garage reparieren.
 - Lenkhilfe: hält das Rad rund um die echte Bewegungsrichtung der Vorderachse, höchstens beim besten Schräglauf.
 
 ## Reglement 2026 (FIA Abschnitt C, Ausgabe 17 vom 28.04.2026)
@@ -104,6 +109,7 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 - Geschätzte Rundenzeit ist die einer perfekten Fahrt, nur der Unterschied zählt. Beim Vergleich zweier Mischungen nimmt sie warme Reifen an.
 - Teile: Preise, Ermüdung und die Stoßgrenzen sind Annahmen. Der Rumpf lässt sich nicht formen. Verbiegung wirkt nicht auf die Luft zurück. Abgerissene Flügel sind nur Bild, man fährt durch sie hindurch.
 - Rennen: Start aus der Boxengasse ist ersetzt durch den letzten Startplatz. Beide Fahrer eines Teams sehen gleich aus. Überrundete dürfen hinter dem Safety Car nicht zurückrunden.
+- Karriere: Alle Beträge sind erfunden. Das Auto des Teamkollegen ist immer deines, ohne eigenen Motorverschleiß. Gegner verschleißen Motorteile nur geschätzt.
 - Funk: Zu zweit gibt es keinen. Die Sprachausgabe des Browsers lässt sich nicht durch den eigenen Klang schicken, das Funkrauschen liegt darum daneben. Wie der Klang wirkt, kann nur ein Mensch beurteilen, gemessen sind nur Pegel und Nahtstellen.
 - Wetter: Auf der ganzen Strecke regnet es gleich stark. Gischt nimmt den Gegnern keine Sicht. Wind fehlt. Nasse Straße spiegelt Himmel und Licht, aber noch keine Autos und Mauern.
 - Die Verteilung von Staub, Gummi und Krümeln, der Verschleiß je Mischung und die Wirkung des Drucks sind Annahmen. Bremsplatten und Bremswärme im Reifen fehlen. Bremsglut ist geschätzt, nicht gerechnet. Reifenform und Dämpfer sind Annahmen.
@@ -113,4 +119,4 @@ Zu Beginn jeder Sitzung lesen, laufend aktualisieren. Antworten und Spieltexte a
 
 ## Nächste Schritte
 1. Messwert vom Handy abwarten (Einstellungen → Grafik-Test → Ergebnis kopieren), Stufen danach nachstellen.
-2. Meilenstein 11 (Karriere, Lackierung, Replays, Fotomodus), danach 12 nach `PLAN.md`.
+2. Rest von Meilenstein 11 (Lackierung, Replays, Fotomodus, Siegerehrung, Rückspiegel, Fahrschule, Abzeichen), danach 12 nach `PLAN.md`.

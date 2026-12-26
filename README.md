@@ -21,6 +21,7 @@ Ein Formel-Rennspiel im Browser mit echter Fahrphysik. Du baust deine Fahrzeugte
 - Ganzes Wochenende oder nur das Rennen: Training mit Programmen, Qualifying in drei Teilen, Sprint, Startampel, Boxenstopps, Flaggen, Safety Car, Strafen, Parc fermé
 - Wetter, das wirklich auf der Straße liegt: Wasser läuft ab, die Linie trocknet zuerst, dazu Intermediates, Regenreifen, Regenradar und Gischt
 - Vierzehn Herausforderungen mit Medaillen, zum Beispiel im Regen von Platz 15 aufs Podium
+- Karriere über mehrere Saisons: eigenes Team gründen oder im Nachwuchs anfangen, Sponsoren, Entwicklung, Fabrik, begrenzte Motorteile, Fahrerverträge, Rivalen, auch zu zweit
 - Boxenfunk auf Deutsch und Englisch mit Stimme und Untertiteln: meldet Abstände, Reifen, Wetter, Flaggen und antwortet auf Fragen
 - Raumklang: Motoren der Gegner mit Richtung und Dopplereffekt, Publikum, Regen, Randsteine, Boxenstopp
 - Zurückspulen nach Fehlern, Zeitfahren gegen die eigene beste Runde als Ghost
